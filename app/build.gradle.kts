@@ -21,13 +21,13 @@ android {
         applicationId = "app.jammes.boletim"
         minSdk = 26
         targetSdk = 37
-        versionCode = 2
-        versionName = "1.0"
+        versionCode = 3
+        versionName = "1.1"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
-        // Os limites do plano grátis. Desligados, todo mundo é Pro: o release fica assim até dar para comprar
-        buildConfigField("boolean", "LIMITES_DO_FREE", "false")
+        // Os limites do plano grátis.
+        buildConfigField("boolean", "LIMITES_DO_FREE", "true")
 
         // Os relatórios de falhas do Crashlytics, no meta-data do manifesto
         manifestPlaceholders["crashlyticsLigado"] = true

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Política de Privacidade · Boletim Escolar</title>
-<meta name="description" content="Como o app Boletim Escolar trata os seus dados: tudo fica no aparelho, sem conta, sem internet e sem anúncios.">
+<meta name="description" content="Política de Privacidade do aplicativo Boletim Escolar: dados armazenados no dispositivo, dados enviados pela internet, finalidades, prazos de conservação e direitos do titular.">
 <style>
   :root {
     --fundo: #F7F9FF;
@@ -14,8 +14,6 @@
     --linha: #DCE4FF;
     --azul: #005EFF;
     --resumo: #EDF2FF;
-    --preencher: #FFE7A3;
-    --preencher-texto: #5A4300;
   }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
@@ -26,8 +24,6 @@
       --linha: #2A3245;
       --azul: #8EB4FF;
       --resumo: #1C2436;
-      --preencher: #5A4300;
-      --preencher-texto: #FFE7A3;
     }
   }
   :root[data-theme="dark"] {
@@ -38,8 +34,6 @@
     --linha: #2A3245;
     --azul: #8EB4FF;
     --resumo: #1C2436;
-    --preencher: #5A4300;
-    --preencher-texto: #FFE7A3;
   }
 
   * { box-sizing: border-box; }
@@ -70,6 +64,7 @@
     padding-top: 20px;
     border-top: 1px solid var(--linha);
   }
+  h3 { font-size: 1rem; margin: 28px 0 8px; }
   p, li { color: var(--texto); }
   ul { padding-left: 1.25em; }
   li + li { margin-top: 6px; }
@@ -81,12 +76,21 @@
     padding: 4px 20px;
   }
   .resumo ul { padding-left: 1.1em; }
-  mark {
-    background: var(--preencher);
-    color: var(--preencher-texto);
-    border-radius: 4px;
-    padding: 0 4px;
+  .ficha { margin: 12px 0; }
+  .ficha dt { font-weight: 650; }
+  .ficha dd { margin: 0; }
+  .ficha dd + dt { margin-top: 10px; }
+  .resumo .ficha { margin: 16px 0; }
+  table { width: 100%; border-collapse: collapse; margin: 12px 0; }
+  th, td {
+    text-align: left;
+    vertical-align: top;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--linha);
   }
+  th { font-weight: 650; }
+  thead th { color: var(--texto-2); font-size: 0.9rem; }
+  th:first-child { width: 34%; padding-right: 16px; }
 </style>
 </head>
 <body>
@@ -108,141 +112,401 @@
     </svg>
     <div>
       <h1>Política de Privacidade</h1>
-      <p class="app">Boletim Escolar · app para Android</p>
+      <p class="app">Boletim Escolar · aplicativo para Android</p>
     </div>
   </header>
 
-  <p class="data">Última atualização: 20 de outubro de 2026</p>
+  <p class="data">Última atualização: 7 de novembro de 2026</p>
 
-  <p>O Boletim Escolar serve para acompanhar notas, médias e faltas de alunos. Esta política explica
-  quais dados o app usa, onde eles ficam e o que você pode fazer com eles.</p>
+  <p>Esta Política de Privacidade descreve como o aplicativo Boletim Escolar, destinado ao
+  acompanhamento de notas, médias e faltas de alunos, trata dados pessoais. O documento informa quais
+  dados são utilizados, para quais finalidades, com quem são compartilhados, por quanto tempo são
+  conservados e como o usuário pode exercer seus direitos, nos termos da Lei Geral de Proteção de
+  Dados Pessoais (Lei nº 13.709/2018, “LGPD”).</p>
 
   <div class="resumo">
-    <p><strong>Em resumo:</strong></p>
+    <p><strong>Resumo</strong> (não substitui o texto completo)</p>
     <ul>
-      <li>Os dados que você cadastra ficam <strong>no seu aparelho</strong>.</li>
-      <li>O app não tem conta nem login e <strong>não se conecta à internet</strong>.</li>
-      <li>Não há anúncios, rastreamento nem ferramentas de análise de uso.</li>
-      <li>O desenvolvedor <strong>não recebe nenhum dado seu</strong> e não compartilha nada com
-      ninguém.</li>
-      <li>Os dados só saem do aparelho pelo backup do Android na sua conta Google, que pode ser
-      desligado, ou por um arquivo que você mesmo exporta.</li>
+      <li>Os dados cadastrados pelo usuário, como nomes, notas e faltas, são armazenados
+      <strong>no dispositivo</strong> e, com o backup automático ativado, na conta Google do próprio
+      usuário. O desenvolvedor <strong>não tem acesso</strong> a esses dados.</li>
+      <li>O aplicativo não exige conta nem login, não exibe anúncios e não coleta o identificador de
+      publicidade.</li>
+      <li>A <strong>internet é utilizada</strong> para enviar relatórios de falhas e estatísticas de
+      uso ao Google, para processar compras e avaliações na Google Play e para o backup automático do
+      Android.</li>
+      <li>Os relatórios de falhas e as estatísticas de uso contêm informações técnicas e
+      identificadores aleatórios. Não incluem nomes, matérias, notas nem faltas.</li>
+      <li>O desenvolvedor não vende dados pessoais.</li>
+      <li>Dúvidas e solicitações podem ser enviadas para
+      <a href="mailto:jammeswm@gmail.com">jammeswm@gmail.com</a>.</li>
     </ul>
   </div>
 
-  <h2>1. Quem é o responsável</h2>
-  <p>O Boletim Escolar é desenvolvido e publicado por <mark>James Willian Da Mata</mark>. Para
-  qualquer dúvida sobre esta política ou sobre os seus dados, escreva para jammeswm@gmail.com.</p>
+  <h2 id="responsavel">1. Responsável pelo tratamento</h2>
+  <p>O Boletim Escolar é desenvolvido e publicado por James Willian Da Mata (“desenvolvedor”), que
+  atua como controlador, nos termos da LGPD, dos dados pessoais que recebe ou que são tratados em seu
+  nome, descritos na <a href="#internet">seção 3</a>.</p>
+  <p>O canal de comunicação para dúvidas, solicitações e exercício de direitos é o e-mail
+  <a href="mailto:jammeswm@gmail.com">jammeswm@gmail.com</a>.</p>
 
-  <h2>2. Quais dados o app guarda</h2>
-  <p>O app guarda apenas o que você cadastra nele:</p>
+  <h2 id="dispositivo">2. Dados armazenados no dispositivo</h2>
+  <p>O aplicativo armazena as informações abaixo na área privativa do dispositivo, à qual outros
+  aplicativos não têm acesso. O desenvolvedor não recebe essas informações e não tem acesso a
+  elas.</p>
   <ul>
-    <li><strong>Alunos:</strong> o nome.</li>
-    <li><strong>Anos letivos:</strong> o ano, a série e como o ano é dividido (bimestres,
-    trimestres etc.).</li>
+    <li><strong>Alunos:</strong> nome.</li>
+    <li><strong>Anos letivos:</strong> ano, série, forma de divisão do ano (bimestres, trimestres
+    etc.) e datas dos períodos.</li>
     <li><strong>Matérias e disciplinas:</strong> nome, sigla, cor, ícone, nome do professor
-    (opcional), total de aulas e as regras de cálculo da média.</li>
+    (opcional), total de aulas e regras de cálculo da média e da frequência.</li>
     <li><strong>Avaliações:</strong> nome, nota, nota máxima, peso, tipo e data.</li>
-    <li><strong>Faltas:</strong> a data e quantas aulas foram perdidas.</li>
-    <li><strong>Avisos:</strong> os lembretes que o próprio app gera a partir desses dados.</li>
-    <li><strong>Preferências:</strong> tema, aparência das abas, horário dos avisos e a opção de
-    backup.</li>
+    <li><strong>Faltas:</strong> data e quantidade de aulas.</li>
+    <li><strong>Avisos:</strong> textos gerados pelo próprio aplicativo a partir dos dados acima.</li>
+    <li><strong>Preferências:</strong> tema, aparência das telas, opção de backup, configuração e
+    horários dos avisos, último aluno, ano letivo e período selecionados, data do último pedido de
+    avaliação na Google Play e indicação de compra do Boletim Pro.</li>
   </ul>
-  <p>Você decide o que cadastrar. Não é preciso informar nome completo, documento, escola, endereço
-  ou qualquer contato.</p>
+  <p>O usuário decide o que cadastrar. O aplicativo não solicita documento, escola, endereço nem dados
+  de contato, e não é necessário informar o nome completo do aluno.</p>
+  <p>Esses dados somente saem do dispositivo pelo backup automático (<a href="#backup">seção 6</a>)
+  ou pela exportação de arquivo realizada pelo usuário (<a href="#exportacao">seção 7</a>).</p>
 
-  <h2>3. Onde os dados ficam</h2>
-  <p>Tudo é gravado no armazenamento interno do aparelho, numa área que só o Boletim Escolar
-  acessa. O app não tem permissão para usar a internet, então não envia nem recebe dados de
-  nenhum servidor.</p>
-  <p>O app não usa anúncios, ferramentas de análise de uso, identificador de publicidade nem
-  qualquer outro tipo de rastreamento. Como o desenvolvedor não tem acesso aos seus dados, eles
-  não são vendidos, compartilhados nem usados para nenhuma outra finalidade.</p>
+  <h2 id="internet">3. Dados enviados pela internet</h2>
+  <p>O aplicativo possui permissão de acesso à internet e a utiliza para as finalidades descritas
+  nesta seção. As funções de registro de notas e faltas e de cálculo de médias não dependem de
+  conexão. Neste documento, “Google” designa o Google LLC e as empresas de seu grupo.</p>
 
-  <h2>4. Backup automático no Google</h2>
-  <p>O app usa o backup automático do próprio Android. Com a opção
-  <strong>“Backup automático no Google”</strong> ligada, que é o padrão, o Android pode copiar os
-  dados do app para a sua conta Google junto com o backup do aparelho. Assim você recupera os dados
-  se reinstalar o app ou trocar de celular.</p>
+  <h3 id="falhas">3.1. Relatórios de falhas (Firebase Crashlytics)</h3>
+  <p>Quando o aplicativo é encerrado inesperadamente ou registra um erro interno, um relatório técnico
+  é enviado automaticamente ao serviço Firebase Crashlytics, do Google.</p>
+  <dl class="ficha">
+    <dt>Dados</dt>
+    <dd>Descrição técnica do erro (pilha de execução e mensagem de erro); estado do aplicativo no
+    momento do erro; data e hora; versão do aplicativo; telas abertas imediatamente antes do erro;
+    informações do dispositivo, como fabricante, modelo, versão do Android, processador, memória,
+    armazenamento e tipo de conexão; e identificadores aleatórios da instalação e da sessão.</dd>
+    <dt>Finalidade</dt>
+    <dd>Identificar, diagnosticar e corrigir erros e medir quantos usuários são afetados por cada um
+    deles.</dd>
+    <dt>Base legal</dt>
+    <dd>Legítimo interesse do desenvolvedor em manter o aplicativo seguro e em funcionamento (art. 7º,
+    IX, e art. 10 da LGPD).</dd>
+    <dt>Conservação</dt>
+    <dd>90 dias. Após esse prazo, o Google inicia a remoção dos dados.</dd>
+  </dl>
+
+  <h3 id="uso">3.2. Estatísticas de uso (Google Analytics)</h3>
+  <p>Durante o uso do aplicativo, o serviço Google Analytics, integrado ao Firebase, registra
+  automaticamente informações sobre a utilização e as envia ao Google em lotes.</p>
+  <dl class="ficha">
+    <dt>Dados</dt>
+    <dd>Identificador aleatório da instalação; nomes das telas abertas, que são nomes fixos definidos
+    no código do aplicativo (por exemplo, “Boletim.Disciplina”); eventos automáticos, como primeira
+    abertura, início de sessão, tempo de uso, atualização do aplicativo ou do Android, ocorrência de
+    erro, limpeza de dados e remoção do aplicativo; compras do Boletim Pro (identificação do produto,
+    preço e moeda); características do dispositivo e do aplicativo, como marca, modelo, sistema
+    operacional, idioma, versão e loja de origem da instalação; e localização aproximada (país, região
+    e cidade).</dd>
+    <dt>Endereço IP</dt>
+    <dd>A localização aproximada é estimada a partir do endereço IP. De acordo com o Google, o endereço
+    IP também é utilizado para detectar tráfego indevido e é descartado após o uso.</dd>
+    <dt>Finalidade</dt>
+    <dd>Conhecer, de forma estatística, como o aplicativo é utilizado, por exemplo quais telas são mais
+    acessadas e quais versões do Android devem continuar a ser atendidas, a fim de orientar correções
+    e melhorias.</dd>
+    <dt>Base legal</dt>
+    <dd>Legítimo interesse do desenvolvedor em aprimorar o aplicativo (art. 7º, IX, e art. 10 da
+    LGPD).</dd>
+    <dt>Conservação</dt>
+    <dd>Até 14 meses para os dados vinculados ao identificador da instalação. Relatórios estatísticos
+    agregados, que não identificam pessoas nem dispositivos, podem ser mantidos por prazo
+    superior.</dd>
+  </dl>
+
+  <h3 id="comum">3.3. Disposições comuns aos relatórios e às estatísticas</h3>
   <ul>
-    <li>Esse backup é feito e guardado pelo Google, na sua conta, e segue a
+    <li><strong>O que não é enviado:</strong> nomes de alunos e professores, matérias, avaliações,
+    notas, faltas e demais informações da <a href="#dispositivo">seção 2</a>. O aplicativo foi
+    desenvolvido para não incluir essas informações nos envios.</li>
+    <li><strong>Identificação:</strong> os dados são pseudonimizados, ou seja, são vinculados a
+    identificadores aleatórios, e não ao nome, ao e-mail ou à conta do usuário. Por se referirem a um
+    dispositivo específico, são tratados nesta Política como dados pessoais. O desenvolvedor consulta
+    as informações nos painéis do Firebase e do Google Analytics e não as utiliza para identificar
+    pessoas.</li>
+    <li><strong>Publicidade:</strong> o aplicativo não coleta o identificador de publicidade do Android,
+    e a personalização de anúncios está desativada.</li>
+    <li><strong>Controle pelo usuário:</strong> na versão atual, o aplicativo não oferece opção para
+    desativar esses envios. Os envios cessam com a desinstalação do aplicativo.</li>
+  </ul>
+
+  <h3 id="compras">3.4. Compras (Google Play)</h3>
+  <p>A compra do Boletim Pro é processada integralmente pela Google Play, de acordo com os termos e a
+  política de privacidade do Google. O aplicativo não tem acesso ao número do cartão, a outros dados de
+  pagamento nem ao nome ou e-mail da conta. A Google Play informa ao aplicativo se o Boletim Pro foi
+  adquirido, e essa indicação fica armazenada no dispositivo.</p>
+  <dl class="ficha">
+    <dt>Dados recebidos pelo desenvolvedor</dt>
+    <dd>Informações da transação disponibilizadas pelo Google no Google Play Console, como número do
+    pedido, data, produto, valor, tributos, situação financeira, modelo do dispositivo e localização do
+    comprador (país e, quando disponíveis, estado, cidade e CEP).</dd>
+    <dt>Finalidade</dt>
+    <dd>Entregar e restaurar a compra, prestar suporte e cumprir obrigações financeiras, fiscais e
+    contábeis.</dd>
+    <dt>Base legal</dt>
+    <dd>Execução de contrato (art. 7º, V, da LGPD) e cumprimento de obrigação legal (art. 7º, II, da
+    LGPD).</dd>
+    <dt>Conservação</dt>
+    <dd>Pelo prazo necessário ao cumprimento das obrigações legais.</dd>
+  </dl>
+
+  <h3 id="avaliacoes">3.5. Avaliações e estatísticas da Google Play</h3>
+  <p>O aplicativo pode exibir o cartão de avaliação da Google Play após o registro de algumas notas, e
+  a opção “Avaliar o app” abre a página do aplicativo na loja. A nota e o comentário são enviados pelo
+  usuário diretamente ao Google. O aplicativo não tem acesso a eles e armazena somente a data do último
+  pedido de avaliação. A avaliação é publicada na Google Play segundo as regras dessa loja, fica visível
+  ao desenvolvedor, que pode respondê-la, e pode ser excluída pelo usuário na própria Google Play.</p>
+  <p>O Google Play Console também fornece ao desenvolvedor estatísticas agregadas sobre instalações,
+  desempenho e falhas do aplicativo.</p>
+
+  <h3 id="contato-email">3.6. Contato com o desenvolvedor</h3>
+  <p>Ao enviar uma mensagem ao desenvolvedor, o usuário fornece seu endereço de e-mail e o conteúdo da
+  mensagem. Esses dados são utilizados para responder à solicitação, com fundamento no legítimo
+  interesse do desenvolvedor e, quando se tratar de exercício de direitos, no cumprimento de obrigação
+  legal. Recomenda-se não incluir na mensagem dados escolares de alunos.</p>
+
+  <h2 id="compartilhamento">4. Compartilhamento de dados</h2>
+  <p>O desenvolvedor não vende dados pessoais e não os utiliza para publicidade. Os dados podem ser
+  compartilhados apenas nas situações abaixo.</p>
+  <ul>
+    <li><strong>Google, como prestador dos serviços Firebase Crashlytics e Google Analytics:</strong> em
+    regra, trata os dados em nome do desenvolvedor, na condição de operador. O Google também pode
+    utilizar informações recebidas de aplicativos para manter e melhorar seus serviços e para prevenir
+    fraudes e abusos, conforme seus termos e a página
+    <a href="https://policies.google.com/technologies/partner-sites" rel="noopener">Como o Google usa
+    informações de sites ou apps que utilizam seus serviços</a>.</li>
+    <li><strong>Google, como responsável pela Google Play e pelo backup do Android:</strong> trata os
+    dados de forma independente, como controlador, de acordo com a
+    <a href="https://policies.google.com/privacy" rel="noopener">Política de Privacidade do
+    Google</a>.</li>
+    <li><strong>Autoridades públicas:</strong> quando houver obrigação legal ou ordem judicial.</li>
+  </ul>
+  <p>Esta página é hospedada pelo GitHub Pages, serviço que pode registrar o endereço IP dos visitantes
+  por motivo de segurança. As páginas externas indicadas neste documento são regidas pelas políticas
+  das respectivas empresas.</p>
+
+  <h2 id="transferencia">5. Transferência internacional de dados</h2>
+  <div class="resumo">
+    <p>Os dados descritos nas seções <a href="#falhas">3.1</a> e <a href="#uso">3.2</a> são enviados a
+    servidores do Google e podem ser armazenados e processados fora do Brasil.</p>
+    <dl class="ficha">
+      <dt>Forma</dt>
+      <dd>Envio automático do dispositivo aos servidores do Google, por conexão criptografada.</dd>
+      <dt>Finalidade</dt>
+      <dd>Gerar os relatórios de falhas e as estatísticas de uso descritos na
+      <a href="#internet">seção 3</a>.</dd>
+      <dt>Duração</dt>
+      <dd>Enquanto o aplicativo estiver instalado, observados os prazos de conservação da
+      <a href="#prazos">seção 9</a>.</dd>
+      <dt>Países de destino</dt>
+      <dd>Estados Unidos da América e outros países em que o Google ou seus agentes mantêm
+      instalações.</dd>
+      <dt>Uso compartilhado</dt>
+      <dd>Os dados são compartilhados com o Google, nas condições da
+      <a href="#compartilhamento">seção 4</a>.</dd>
+      <dt>Responsabilidades e segurança</dt>
+      <dd>O desenvolvedor define quais dados são enviados e para quais finalidades e atende às
+      solicitações dos titulares. O Google fornece a infraestrutura dos serviços. As medidas de segurança
+      estão descritas na <a href="#seguranca">seção 10</a>.</dd>
+      <dt>Direitos</dt>
+      <dd>Os direitos do titular e os meios para exercê-los, inclusive o canal de atendimento e o direito
+      de peticionar perante a Autoridade Nacional de Proteção de Dados (ANPD), estão descritos na
+      <a href="#direitos">seção 12</a>.</dd>
+    </dl>
+  </div>
+  <p>Os dados enviados à Google Play e ao backup do Android são tratados diretamente pelo Google e
+  também podem ser processados no exterior, conforme a política de privacidade dessa empresa.</p>
+
+  <h2 id="backup">6. Backup automático no Google</h2>
+  <p>O aplicativo utiliza o backup automático do Android. Com a opção
+  <strong>“Backup automático no Google”</strong> ativada, que é a configuração padrão, o Android pode
+  copiar os dados do aplicativo para a conta Google do usuário, junto com o backup do dispositivo. Esse
+  recurso permite recuperar os dados em caso de reinstalação do aplicativo ou troca de dispositivo.</p>
+  <ul>
+    <li>O backup é realizado e armazenado pelo Google, na conta do usuário, de acordo com a
     <a href="https://policies.google.com/privacy" rel="noopener">Política de Privacidade do
     Google</a>. O desenvolvedor não tem acesso a ele.</li>
-    <li>Ele só acontece se o backup também estiver ativado nas configurações do aparelho.</li>
-    <li>Para desligar, abra a tela <strong>Backup e Restauração</strong> no app. Com a opção
-    desligada, a próxima cópia enviada ao Google sai vazia e substitui a anterior.</li>
-    <li>A transferência direta de um celular para outro, por cabo ou Wi-Fi, ao configurar um
-    aparelho novo, continua levando os dados, porque ela não passa pela conta Google.</li>
+    <li>O backup somente ocorre se também estiver ativado nas configurações do dispositivo.</li>
+    <li>A opção pode ser desativada na tela <strong>Backup e Restauração</strong> do aplicativo. Com a
+    opção desativada, a cópia seguinte enviada ao Google contém somente as preferências do aplicativo,
+    sem dados de alunos, notas ou faltas, e substitui a anterior.</li>
+    <li>A transferência direta entre dispositivos, por cabo ou Wi-Fi, durante a configuração de um novo
+    aparelho, continua a incluir os dados, pois não utiliza a conta Google.</li>
+    <li>A indicação de compra do Boletim Pro não é incluída em nenhuma dessas cópias. Após a restauração,
+    a compra é confirmada junto à Google Play.</li>
   </ul>
 
-  <h2>5. Exportar e importar dados</h2>
-  <p>Na tela <strong>Backup e Restauração</strong>, você pode salvar uma cópia de todos os dados
-  num arquivo e escolher onde guardá-lo: no aparelho, num cartão de memória ou num serviço de
-  nuvem que você já usa.</p>
+  <h2 id="exportacao">7. Exportação e importação de arquivos</h2>
+  <p>Na tela <strong>Backup e Restauração</strong>, o usuário pode gerar um arquivo com os dados de
+  alunos, anos letivos, matérias, disciplinas, avaliações e faltas e escolher onde guardá-lo: no
+  dispositivo, em cartão de memória ou em serviço de nuvem de sua preferência.</p>
   <ul>
-    <li>Você pode <strong>proteger o arquivo com uma senha</strong>. Nesse caso, ele é
-    criptografado com AES-256-GCM, e a chave é derivada da senha com PBKDF2. A senha não fica
-    guardada em lugar nenhum e não pode ser recuperada.</li>
-    <li>Sem senha, quem tiver o arquivo consegue abrir e ver os dados.</li>
-    <li>Depois de exportado, o arquivo fica sob a sua responsabilidade. Se você o guardar num
-    serviço de nuvem, vale a política de privacidade desse serviço.</li>
-    <li>Ao importar um arquivo, os dados que estão no aparelho são substituídos pelos do arquivo.</li>
+    <li>O arquivo pode ser <strong>protegido por senha</strong>. Nesse caso, é criptografado com
+    AES-256-GCM, com chave derivada da senha por meio de PBKDF2. A senha não é armazenada e não pode ser
+    recuperada.</li>
+    <li>Sem senha, qualquer pessoa com acesso ao arquivo pode ler seu conteúdo.</li>
+    <li>Após a exportação, a guarda do arquivo é de responsabilidade do usuário. Caso ele seja armazenado
+    em serviço de nuvem, aplica-se a política de privacidade desse serviço.</li>
+    <li>A importação de um arquivo substitui os dados existentes no dispositivo.</li>
   </ul>
 
-  <h2>6. Notificações</h2>
-  <p>O app pode avisar sobre provas chegando, notas para lançar, médias abaixo da mínima e faltas.
-  Esses avisos são montados no próprio aparelho e agendados pelo Android; nada vem de um servidor.
-  Eles podem mostrar o nome do aluno e da avaliação, inclusive na tela de bloqueio, conforme as
-  configurações de notificação do seu celular.</p>
-
-  <h2>7. Permissões que o app pede</h2>
+  <h2 id="permissoes">8. Notificações e permissões</h2>
+  <p>O aplicativo pode emitir avisos sobre avaliações próximas, notas a lançar, médias abaixo do mínimo
+  e faltas. Esses avisos são gerados no próprio dispositivo e agendados pelo Android, sem participação de
+  servidores externos. Podem exibir o nome do aluno e da avaliação, inclusive na tela de bloqueio,
+  conforme as configurações de notificação do dispositivo.</p>
+  <p>O aplicativo utiliza as seguintes permissões:</p>
   <ul>
-    <li><strong>Notificações:</strong> para mostrar os avisos. Você pode recusar, e o app continua
-    funcionando sem eles.</li>
-    <li><strong>Executar ao ligar o aparelho:</strong> para agendar os avisos de novo depois que o
-    celular reinicia.</li>
-    <li><strong>Alarmes e lembretes:</strong> para o aviso chegar no horário escolhido.</li>
+    <li><strong>Notificações:</strong> exibir os avisos. O usuário pode recusá-la, e as demais funções
+    continuam disponíveis.</li>
+    <li><strong>Execução ao ligar o dispositivo:</strong> reagendar os avisos após a reinicialização.</li>
+    <li><strong>Alarmes e lembretes:</strong> emitir os avisos no horário escolhido.</li>
+    <li><strong>Acesso à internet e ao estado da rede:</strong> realizar os envios descritos na
+    <a href="#internet">seção 3</a> e verificar se há conexão disponível.</li>
+    <li><strong>Cobrança da Google Play:</strong> processar a compra do Boletim Pro.</li>
+    <li><strong>Manter o dispositivo ativo:</strong> permitir que os serviços do Firebase concluam envios
+    em segundo plano.</li>
+    <li><strong>Origem da instalação:</strong> permitir que o Google Analytics consulte na Google Play a
+    origem da instalação do aplicativo.</li>
   </ul>
-  <p>O app não pede acesso a contatos, localização, câmera, microfone, fotos ou aos seus
-  arquivos. Ele só abre um arquivo quando você escolhe um para exportar ou importar.</p>
+  <p>O aplicativo não solicita acesso a contatos, localização do dispositivo, câmera, microfone, fotos ou
+  arquivos do usuário. A localização aproximada mencionada na <a href="#uso">seção 3.2</a> é estimada a
+  partir do endereço IP, sem uso do GPS. Um arquivo somente é aberto quando o usuário o seleciona para
+  exportar ou importar dados.</p>
 
-  <h2>8. Crianças e adolescentes</h2>
-  <p>O Boletim Escolar foi pensado para pais, mães e responsáveis acompanharem a vida escolar dos
-  filhos, e para estudantes acompanharem as próprias notas. Os dados cadastrados podem ser de
-  crianças e adolescentes, mas eles ficam só no aparelho de quem usa o app. O desenvolvedor não
-  recebe, não vê e não guarda nenhum desses dados.</p>
+  <h2 id="prazos">9. Prazos de conservação e exclusão</h2>
+  <table>
+    <thead>
+      <tr>
+        <th scope="col">Dados</th>
+        <th scope="col">Prazo e forma de exclusão</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <th scope="row">Dados no dispositivo</th>
+        <td>Enquanto o aplicativo estiver instalado. A opção <strong>Excluir aluno</strong> remove também
+        os anos letivos, as notas e as faltas do aluno. A limpeza dos dados do aplicativo nas
+        configurações do Android ou a desinstalação remove todos os dados do dispositivo.</td>
+      </tr>
+      <tr>
+        <th scope="row">Cópia na conta Google</th>
+        <td>Mantida pelo Google e substituída a cada novo backup. Pode ser gerenciada nas configurações de
+        backup da conta Google.</td>
+      </tr>
+      <tr>
+        <th scope="row">Arquivos exportados</th>
+        <td>Permanecem sob o controle do usuário, que deve excluí-los nos locais em que os tiver
+        guardado.</td>
+      </tr>
+      <tr>
+        <th scope="row">Relatórios de falhas</th>
+        <td>90 dias. Após esse prazo, o Google inicia a remoção dos dados.</td>
+      </tr>
+      <tr>
+        <th scope="row">Estatísticas de uso</th>
+        <td>Até 14 meses para os dados vinculados ao identificador da instalação. Relatórios agregados
+        podem ser mantidos por prazo superior.</td>
+      </tr>
+      <tr>
+        <th scope="row">Dados de compras</th>
+        <td>Pelo prazo necessário ao cumprimento das obrigações legais.</td>
+      </tr>
+      <tr>
+        <th scope="row">Avaliações na Google Play</th>
+        <td>Até a exclusão pelo usuário na Google Play.</td>
+      </tr>
+      <tr>
+        <th scope="row">Mensagens ao desenvolvedor</th>
+        <td>Pelo tempo necessário ao atendimento e ao exercício de direitos em eventual processo.</td>
+      </tr>
+    </tbody>
+  </table>
 
-  <h2>9. Por quanto tempo os dados ficam e como apagar</h2>
+  <h2 id="seguranca">10. Segurança</h2>
   <ul>
-    <li>Os dados ficam no aparelho enquanto o app estiver instalado.</li>
-    <li>Para apagar os dados de um aluno, use <strong>Excluir aluno</strong> no app. Isso apaga
-    também os anos letivos, as notas e as faltas dele.</li>
-    <li>Para apagar tudo, limpe os dados do app nas configurações do Android ou desinstale o
-    app.</li>
-    <li>A cópia na sua conta Google pode ser apagada nas configurações de backup da sua conta
-    Google.</li>
-    <li>Arquivos que você exportou precisam ser apagados por você, onde quer que os tenha
-    guardado.</li>
+    <li>Os dados do aplicativo ficam em área privativa do dispositivo, à qual outros aplicativos não têm
+    acesso.</li>
+    <li>As comunicações com os serviços do Firebase são protegidas por criptografia em trânsito
+    (HTTPS/TLS). De acordo com o Google, os dados do Firebase Crashlytics também são criptografados em
+    repouso.</li>
+    <li>Os arquivos exportados podem ser protegidos por senha, conforme a
+    <a href="#exportacao">seção 7</a>.</li>
+    <li>O acesso do desenvolvedor aos painéis do Firebase, do Google Analytics e do Google Play Console
+    depende de autenticação em conta Google.</li>
   </ul>
+  <p>Nenhum sistema é completamente seguro. Recomenda-se utilizar bloqueio de tela no dispositivo e
+  proteger com senha os arquivos exportados. Em caso de incidente de segurança que possa acarretar risco
+  ou dano relevante aos titulares, o desenvolvedor adotará as providências previstas na legislação.</p>
 
-  <h2>10. Seus direitos</h2>
-  <p>A Lei Geral de Proteção de Dados (Lei nº 13.709/2018) garante a você o direito de acessar,
-  corrigir, apagar e levar os seus dados para outro lugar. No Boletim Escolar você faz tudo isso
-  direto no app: vê e edita tudo o que cadastrou, apaga alunos ou todos os dados e exporta uma
-  cópia em arquivo. Como o desenvolvedor não tem os seus dados, não consegue consultá-los ou
-  apagá-los por você, mas responde a qualquer dúvida pelo e-mail jammeswm@gmail.com.</p>
+  <h2 id="criancas">11. Crianças e adolescentes</h2>
+  <p>O Boletim Escolar destina-se a pais, mães e responsáveis legais que acompanham a vida escolar de
+  alunos e a estudantes que acompanham o próprio desempenho. Por esse motivo, os dados cadastrados podem
+  se referir a crianças e adolescentes.</p>
+  <ul>
+    <li>Os dados escolares cadastrados permanecem sob o controle de quem utiliza o aplicativo e não são
+    recebidos pelo desenvolvedor.</li>
+    <li>O aplicativo não solicita a idade nem a data de nascimento do usuário e não realiza verificação de
+    idade. Os relatórios de falhas e as estatísticas de uso da <a href="#internet">seção 3</a> são gerados
+    da mesma forma para todos os usuários.</li>
+    <li>O aplicativo não exibe publicidade, não coleta o identificador de publicidade e não cria perfis
+    para direcionamento de anúncios.</li>
+    <li>O uso do aplicativo por crianças deve ocorrer com o acompanhamento de pai, mãe ou responsável
+    legal, que também pode exercer em nome delas os direitos da <a href="#direitos">seção 12</a>.</li>
+  </ul>
+  <p>O tratamento de dados pessoais relacionado ao aplicativo observa o melhor interesse da criança e do
+  adolescente, conforme o art. 14 da LGPD.</p>
 
-  <h2>11. Segurança</h2>
-  <p>Os dados ficam numa área do aparelho que outros apps não acessam. Para protegê-los ainda
-  mais, use bloqueio de tela no celular e coloque senha nos arquivos que exportar.</p>
+  <h2 id="direitos">12. Direitos do titular</h2>
+  <p>Nos termos do art. 18 da LGPD, o titular dos dados pode solicitar:</p>
+  <ul>
+    <li>a confirmação da existência de tratamento e o acesso aos dados;</li>
+    <li>a correção de dados incompletos, inexatos ou desatualizados;</li>
+    <li>a anonimização, o bloqueio ou a eliminação de dados desnecessários, excessivos ou tratados em
+    desconformidade com a lei;</li>
+    <li>a portabilidade dos dados a outro fornecedor, conforme a regulamentação da ANPD;</li>
+    <li>a informação sobre as entidades públicas e privadas com as quais os dados foram compartilhados;</li>
+    <li>quando o tratamento se basear em consentimento, a informação sobre a possibilidade de não
+    consentir e suas consequências, a revogação do consentimento e a eliminação dos dados tratados com
+    base nele.</li>
+  </ul>
+  <p>O titular também pode opor-se a tratamento realizado com fundamento em outra base legal, em caso de
+  descumprimento da LGPD, e peticionar em relação aos seus dados contra o controlador perante a
+  <a href="https://www.gov.br/anpd/pt-br" rel="noopener">ANPD</a>.</p>
+  <p>Esses direitos são exercidos da seguinte forma:</p>
+  <ul>
+    <li><strong>Dados no dispositivo:</strong> diretamente no aplicativo, que permite visualizar, corrigir,
+    excluir e exportar as informações cadastradas. Como o desenvolvedor não tem acesso a esses dados, não
+    pode consultá-los nem excluí-los em nome do usuário.</li>
+    <li><strong>Relatórios de falhas e estatísticas de uso:</strong> pelo e-mail
+    <a href="mailto:jammeswm@gmail.com">jammeswm@gmail.com</a>. Como esses dados não contêm nome nem
+    e-mail, pode não ser possível localizar os registros de uma pessoa específica. Nesse caso, o
+    solicitante será informado, e os registros serão eliminados ao fim dos prazos da
+    <a href="#prazos">seção 9</a>. A desinstalação do aplicativo interrompe novos envios.</li>
+    <li><strong>Compras, avaliações e backup:</strong> nas ferramentas da conta Google e da Google Play. As
+    informações de compra mantidas pelo desenvolvedor podem ser objeto de solicitação pelo mesmo
+    e-mail.</li>
+  </ul>
+  <p>As solicitações serão respondidas nos prazos previstos na legislação.</p>
 
-  <h2>12. Mudanças nesta política</h2>
-  <p>Se esta política mudar, a nova versão será publicada neste mesmo endereço, com a data de
-  atualização no topo. Mudanças importantes também serão informadas nas notas da atualização do
-  app.</p>
+  <h2 id="alteracoes">13. Alterações nesta Política</h2>
+  <p>Esta Política pode ser alterada em razão de mudanças no aplicativo ou na legislação. A versão vigente
+  será publicada neste mesmo endereço, com a data da última atualização no início do documento. Alterações
+  relevantes também serão informadas nas notas de versão do aplicativo.</p>
 
-  <h2>13. Contato</h2>
-  <p>James Willian Da Mata · jammeswm@gmail.com</p>
+  <h2 id="contato">14. Legislação aplicável e contato</h2>
+  <p>Esta Política é regida pela legislação brasileira, em especial pela LGPD.</p>
+  <p>James Willian Da Mata · <a href="mailto:jammeswm@gmail.com">jammeswm@gmail.com</a></p>
 </main>
 </body>
 </html>
