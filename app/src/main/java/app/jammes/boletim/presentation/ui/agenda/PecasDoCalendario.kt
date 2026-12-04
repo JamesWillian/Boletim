@@ -26,14 +26,24 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.jammes.boletim.domain.model.AtividadeDomain
 import app.jammes.boletim.domain.model.ItemDaAgenda
+import app.jammes.boletim.presentation.ui.components.LocalEspacoDaBarraDeNavegacao
 import app.jammes.boletim.presentation.ui.theme.Espacos
 import java.time.LocalDate
 
 // O que as três visões da agenda têm em comum: as ações dos itens, o número do dia, as listras dos
 // dias sem aula e o título das seções.
 
-/** O respiro das listas das visões: embaixo, o último item não fica atrás do botão de agendar. */
-internal val ESPACO_DAS_VISOES = PaddingValues(start = Espacos.l, end = Espacos.l, top = Espacos.s, bottom = 96.dp)
+/**
+ * O respiro das listas das visões: embaixo, o último item não fica atrás do botão de agendar nem da
+ * barra de baixo, que fica por cima da lista.
+ */
+@Composable
+internal fun espacoDasVisoes() = PaddingValues(
+    start = Espacos.l,
+    end = Espacos.l,
+    top = Espacos.s,
+    bottom = 96.dp + LocalEspacoDaBarraDeNavegacao.current,
+)
 
 /**
  * O que se faz com os itens, igual nas três visões. Os de uma disciplina finalizada são só para ler:

@@ -2,6 +2,7 @@ package app.jammes.boletim
 
 import android.content.Intent
 import android.graphics.Color
+import android.os.Build
 import android.os.Bundle
 import android.os.SystemClock
 import androidx.activity.ComponentActivity
@@ -68,6 +69,11 @@ class MainActivity : ComponentActivity() {
                     statusBarStyle = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT) { escuro },
                     navigationBarStyle = SystemBarStyle.auto(SCRIM_CLARO, SCRIM_ESCURO) { escuro },
                 )
+                // Do Android 10 em diante, o sistema põe o próprio véu atrás da navegação por 3 botões:
+                // quase branco no tema claro, quase nada no escuro. Sem ele, a faixa fica igual nos dois
+                // temas: nas seções, a faixa da barra de baixo (a tela desfocada, do Android 12 em
+                // diante); nas outras telas, o fundo do app
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) window.isNavigationBarContrastEnforced = false
                 onDispose {}
             }
 
@@ -109,7 +115,7 @@ class MainActivity : ComponentActivity() {
 
 private const val LIMITE_SPLASH_MS = 1_500L
 
-// Os mesmos véus que o enableEdgeToEdge() põe atrás da navegação por 3 botões
+// Os mesmos véus que o enableEdgeToEdge() põe atrás da navegação por 3 botões, só até o Android 9
 private val SCRIM_CLARO = Color.argb(0xe6, 0xFF, 0xFF, 0xFF)
 private val SCRIM_ESCURO = Color.argb(0x80, 0x1b, 0x1b, 0x1b)
 

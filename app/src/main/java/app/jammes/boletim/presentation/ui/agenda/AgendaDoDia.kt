@@ -59,7 +59,7 @@ internal fun AgendaDoDia(
 
     LazyColumn(
         modifier = modifier,
-        contentPadding = ESPACO_DAS_VISOES,
+        contentPadding = espacoDasVisoes(),
         verticalArrangement = Arrangement.spacedBy(Espacos.m),
     ) {
         item(key = "topo") {

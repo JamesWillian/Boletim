@@ -37,6 +37,7 @@ import app.jammes.boletim.domain.model.VisaoDaAgenda
 import app.jammes.boletim.domain.model.daDisciplina
 import app.jammes.boletim.presentation.ui.components.CarregandoDiscreto
 import app.jammes.boletim.presentation.ui.components.EstadoVazio
+import app.jammes.boletim.presentation.ui.components.LocalEspacoDaBarraDeNavegacao
 import app.jammes.boletim.presentation.ui.configuracoes.ConfiguracoesViewModel
 import app.jammes.boletim.presentation.ui.disciplina.AvaliacaoBottomSheet
 import java.io.Serializable
@@ -79,6 +80,8 @@ fun AgendaScreen(
             if (podeAgendar) {
                 ExtendedFloatingActionButton(
                     onClick = { folha = FolhaDaAgenda.Agendar },
+                    // Acima da barra de baixo, que fica por cima da tela
+                    modifier = Modifier.padding(bottom = LocalEspacoDaBarraDeNavegacao.current),
                     // O FAB do Material esconde o texto do leitor de tela: quem diz o que ele faz é o ícone
                     icon = { Icon(Icons.Filled.Add, contentDescription = "Agendar") },
                     text = { Text("Agendar") },
@@ -92,7 +95,8 @@ fun AgendaScreen(
             AgendaUiState.Carregando -> CarregandoDiscreto(Modifier.fillMaxSize().padding(paddingValues))
 
             AgendaUiState.SemDisciplinas -> Box(
-                Modifier.fillMaxSize().padding(paddingValues),
+                // No meio do que a barra de baixo deixa à vista
+                Modifier.fillMaxSize().padding(paddingValues).padding(bottom = LocalEspacoDaBarraDeNavegacao.current),
                 contentAlignment = Alignment.Center,
             ) {
                 EstadoVazio(

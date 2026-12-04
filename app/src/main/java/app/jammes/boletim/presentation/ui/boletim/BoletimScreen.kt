@@ -93,6 +93,7 @@ import app.jammes.boletim.presentation.ui.components.CarregandoDiscreto
 import app.jammes.boletim.presentation.ui.components.ChavesCompartilhadas
 import app.jammes.boletim.presentation.ui.components.DURACAO_TRANSICAO
 import app.jammes.boletim.presentation.ui.components.EncolherSemPartirPalavra
+import app.jammes.boletim.presentation.ui.components.LocalEspacoDaBarraDeNavegacao
 import app.jammes.boletim.presentation.ui.components.SeloDisciplina
 import app.jammes.boletim.presentation.ui.components.elementoCompartilhado
 import app.jammes.boletim.presentation.ui.components.limitesCompartilhados
@@ -136,7 +137,8 @@ fun BoletimScreen(
             BoletimUiState.Carregando -> CarregandoDiscreto(Modifier.fillMaxSize().padding(paddingValues))
 
             BoletimUiState.SemDisciplinas -> Column(
-                modifier = modifier.fillMaxSize().padding(32.dp),
+                // No meio do que a barra de baixo deixa à vista
+                modifier = modifier.fillMaxSize().padding(bottom = LocalEspacoDaBarraDeNavegacao.current).padding(32.dp),
                 verticalArrangement = Arrangement.Center,
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
@@ -160,7 +162,8 @@ fun BoletimScreen(
                     start = Espacos.l,
                     end = Espacos.l,
                     top = Espacos.s,
-                    bottom = 96.dp,
+                    // A barra de baixo fica por cima da lista: o último card ainda sai de trás dela
+                    bottom = 96.dp + LocalEspacoDaBarraDeNavegacao.current,
                 ),
                 verticalItemSpacing = if (umaColuna) Espacos.s else Espacos.m,
                 horizontalArrangement = Arrangement.spacedBy(Espacos.m),

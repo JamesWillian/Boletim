@@ -66,7 +66,7 @@ import app.jammes.boletim.presentation.ui.theme.IconesDisciplina
  * O [estilo], escolhido nas configurações, diz o que vai embaixo do ícone: nada, a sigla
  * ([siglas], pelo id da disciplina) ou o nome inteiro, na vertical.
  *
- * A primeira aba é a de todas as disciplinas juntas: o Boletim Geral, e na agenda "Todas"
+ * A primeira aba é a de todas as disciplinas juntas: o Boletim Geral, e na agenda a Agenda Geral
  * ([nomeDoGeral] e [siglaDoGeral]).
  *
  * @param disciplinaAbertaId disciplina aberta no centro; null quando é a primeira aba.
@@ -125,7 +125,8 @@ fun AbasDisciplinas(
             .drawBehind { drawRect(corAberta, size = Size(BORDA.roundToPx().toFloat(), size.height)) }
             // Rolando, a aba some aos poucos na folga do topo e da base, em vez de sair cortada
             .esmaecerPontas(FOLGA_VERTICAL),
-        contentPadding = PaddingValues(vertical = FOLGA_VERTICAL),
+        // Embaixo, a barra de baixo fica por cima das abas: a última ainda sai de trás dela
+        contentPadding = PaddingValues(top = FOLGA_VERTICAL, bottom = FOLGA_VERTICAL + LocalEspacoDaBarraDeNavegacao.current),
         verticalArrangement = Arrangement.spacedBy(4.dp)
     ) {
         item {
@@ -282,21 +283,22 @@ private fun conteudoSobre(cor: Color): Color =
     if (cor.luminance() > 0.179f) Color(0xFF191C21) else Color.White
 
 /**
- * Apaga aos poucos o que passa pelas faixas de [altura] no topo e na base, de transparente a
- * opaco. A máscara fica numa camada à parte e só pega o que é desenhado depois dela: o que vem
- * antes na cadeia, como a linha da borda, continua inteiro.
+ * Apaga aos poucos o que passa pelas faixas de [topo] e de [base] nas pontas, de transparente a
+ * opaco; zero deixa a ponta inteira. A máscara fica numa camada à parte e só pega o que é desenhado
+ * depois dela: o que vem antes na cadeia, como a linha da borda das abas, continua inteiro.
  */
-private fun Modifier.esmaecerPontas(altura: Dp) = this
+internal fun Modifier.esmaecerPontas(topo: Dp, base: Dp = topo) = this
     .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
     .drawWithContent {
         drawContent()
-        val ponta = (altura.toPx() / size.height).coerceAtMost(0.5f)
+        val emCima = (topo.toPx() / size.height).coerceIn(0f, 0.5f)
+        val embaixo = (base.toPx() / size.height).coerceIn(0f, 0.5f)
         drawRect(
             Brush.verticalGradient(
-                0f to Color.Transparent,
-                ponta to Color.Black,
-                1f - ponta to Color.Black,
-                1f to Color.Transparent,
+                0f to if (emCima > 0f) Color.Transparent else Color.Black,
+                emCima to Color.Black,
+                1f - embaixo to Color.Black,
+                1f to if (embaixo > 0f) Color.Transparent else Color.Black,
             ),
             blendMode = BlendMode.DstIn,
         )

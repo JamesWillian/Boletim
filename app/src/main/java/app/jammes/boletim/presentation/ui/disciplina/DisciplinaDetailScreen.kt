@@ -87,6 +87,7 @@ import app.jammes.boletim.presentation.ui.components.ChaveTracejada
 import app.jammes.boletim.presentation.ui.components.ChavesCompartilhadas
 import app.jammes.boletim.presentation.ui.components.EstadoVazio
 import app.jammes.boletim.presentation.ui.components.GrupoEmCartao
+import app.jammes.boletim.presentation.ui.components.LocalEspacoDaBarraDeNavegacao
 import app.jammes.boletim.presentation.ui.components.PilulaAgendada
 import app.jammes.boletim.presentation.ui.components.SeloDisciplina
 import app.jammes.boletim.presentation.ui.components.SeloDoTipo
@@ -138,6 +139,8 @@ fun DisciplinaDetailScreen(
                 // Finalizada, não se lança mais nada: o botão sai encolhendo, e volta se ela for reaberta
                 AnimatedVisibility(
                     visible = !carregada.detalhe.finalizada,
+                    // Acima da barra de baixo, que fica por cima da tela
+                    modifier = Modifier.padding(bottom = LocalEspacoDaBarraDeNavegacao.current),
                     enter = scaleIn() + fadeIn(),
                     exit = scaleOut() + fadeOut(),
                 ) {
@@ -198,7 +201,8 @@ fun DisciplinaDetailScreen(
                         start = Espacos.l,
                         end = Espacos.l,
                         top = Espacos.s,
-                        bottom = 96.dp, // o último item não fica atrás do FAB
+                        // O último item não fica atrás do FAB nem da barra de baixo, que fica por cima da lista
+                        bottom = 96.dp + LocalEspacoDaBarraDeNavegacao.current,
                     ),
                 ) {
                     item(key = "resumo") {

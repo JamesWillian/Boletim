@@ -12,10 +12,13 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.calculateEndPadding
+import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -25,10 +28,14 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavHostController
@@ -46,7 +53,12 @@ import app.jammes.boletim.presentation.ui.agenda.SeletorDaVisao
 import app.jammes.boletim.presentation.ui.components.AbasDisciplinas
 import app.jammes.boletim.presentation.ui.components.BarraDeNavegacao
 import app.jammes.boletim.presentation.ui.components.IdentificacaoCard
+import app.jammes.boletim.presentation.ui.components.LocalEspacoDaBarraDeNavegacao
 import app.jammes.boletim.presentation.ui.components.SeletorDePeriodo
+import app.jammes.boletim.presentation.ui.components.espacoDaBarraDeNavegacao
+import app.jammes.boletim.presentation.ui.components.esmaecerPontas
+import app.jammes.boletim.presentation.ui.components.fundoDaBarra
+import app.jammes.boletim.presentation.ui.components.rememberFundoDaBarra
 import app.jammes.boletim.presentation.ui.theme.Espacos
 import kotlinx.coroutines.flow.Flow
 
@@ -62,8 +74,9 @@ import kotlinx.coroutines.flow.Flow
  * │ AppNavHost                 │ ◄──── AbasDisciplinas: no Boletim abrem as disciplinas,
  * │ (a tela aberta no momento) │    │   na agenda filtram a matéria
  * │                            │    │
- * ├────────────────────────────┴────┤
- * │ BarraDeNavegacao                │ ◄── Boletim · Agenda · Horários; sai nas telas que abrem por cima
+ * │ ╭─────────────────────────────╮ │
+ * │ │ BarraDeNavegacao            │ │ ◄── Boletim · Agenda · Horários, por cima da tela e das abas,
+ * │ ╰─────────────────────────────╯ │     que rolam por trás dela, desfocadas; sai nas telas que abrem por cima
  * └─────────────────────────────────┘
  * ```
  *
@@ -111,89 +124,113 @@ fun AppScaffold(
     // vez de pular para outra coisa no meio da saída
     val entradaDaSecao = if (entradaAtual?.secao != null) entradaAtual else navController.previousBackStackEntry
     val secao = entradaDaSecao?.secao
+    val comBarra = entradaAtual?.secao != null
+    // A tela e as abas, gravadas para a barra desfocar o pedaço que fica atrás dela
+    val fundoDaBarra = rememberFundoDaBarra()
+    val direcao = LocalLayoutDirection.current
 
-    Scaffold(
-        modifier = modifier,
-        topBar = {
-            // A barra de status fica sempre reservada aqui fora; só o card entra e sai, encolhendo.
-            // Assim a tela de baixo sobe junto com ele, sem pular nem ir para trás da barra de status.
-            Column(
-                Modifier.windowInsetsPadding(
-                    WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal)
-                )
-            ) {
-                AnimatedVisibility(visible = entradaAtual?.mostraIdentificacao != false) {
-                    IdentificacaoCard(
-                        contexto = contexto,
-                        aluno = aluno,
-                        anosLetivos = anosLetivos,
-                        temNotificacoesNovas = temNotificacoesNovas,
-                        onAbrirNotificacoes = { navController.abrirNotificacoes() },
-                        onAbrirAjustesAnoLetivo = { navController.abrirAjustesAnoLetivo() },
-                        onAbrirPerfil = { navController.abrirPerfilDoAluno() },
-                        seletor = {
-                            SeletorDaSecao(
-                                secao = secao,
-                                contexto = contexto,
-                                anosLetivos = anosLetivos,
-                                visaoDaAgenda = visaoDaAgenda,
-                                onSelecionarPeriodo = onSelecionarPeriodo,
-                                onEscolherVisaoDaAgenda = onEscolherVisaoDaAgenda,
-                            )
-                        },
+    Box(modifier) {
+        Scaffold(
+            topBar = {
+                // A barra de status fica sempre reservada aqui fora; só o card entra e sai, encolhendo.
+                // Assim a tela de baixo sobe junto com ele, sem pular nem ir para trás da barra de status.
+                Column(
+                    Modifier.windowInsetsPadding(
+                        WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal)
                     )
+                ) {
+                    AnimatedVisibility(visible = entradaAtual?.mostraIdentificacao != false) {
+                        IdentificacaoCard(
+                            contexto = contexto,
+                            aluno = aluno,
+                            anosLetivos = anosLetivos,
+                            temNotificacoesNovas = temNotificacoesNovas,
+                            onAbrirNotificacoes = { navController.abrirNotificacoes() },
+                            onAbrirAjustesAnoLetivo = { navController.abrirAjustesAnoLetivo() },
+                            onAbrirPerfil = { navController.abrirPerfilDoAluno() },
+                            seletor = {
+                                SeletorDaSecao(
+                                    secao = secao,
+                                    contexto = contexto,
+                                    anosLetivos = anosLetivos,
+                                    visaoDaAgenda = visaoDaAgenda,
+                                    onSelecionarPeriodo = onSelecionarPeriodo,
+                                    onEscolherVisaoDaAgenda = onEscolherVisaoDaAgenda,
+                                )
+                            },
+                        )
+                    }
+                }
+            },
+        ) { paddingValues ->
+            CompositionLocalProvider(LocalEspacoDaBarraDeNavegacao provides espacoDaBarraDeNavegacao()) {
+                Row(
+                    modifier = Modifier
+                        .padding(
+                            start = paddingValues.calculateStartPadding(direcao),
+                            top = paddingValues.calculateTopPadding(),
+                            end = paddingValues.calculateEndPadding(direcao),
+                            // Com a barra, a tela e as abas vão até embaixo e rolam por trás dela; nas telas
+                            // que abrem por cima, sem a barra, param na barra do sistema
+                            bottom = if (comBarra) 0.dp else paddingValues.calculateBottomPadding(),
+                        )
+                        // As telas têm Scaffold próprio: assim elas não somam de novo as barras do sistema
+                        .consumeWindowInsets(paddingValues)
+                        .fillMaxSize()
+                        .fundoDaBarra(fundoDaBarra),
+                ) {
+                    AppNavHost(
+                        navController = navController,
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxHeight()
+                            // Com a barra, a tela some aos poucos no pé, como as abas: a faixa desfocada
+                            // repete a última linha da tela além da borda, e algo claro chegando ali
+                            // acendia a borda de uma vez. Nas telas que abrem por cima, como os ajustes,
+                            // o pé fica inteiro (lá embaixo está a barra de salvar)
+                            .then(if (comBarra) Modifier.esmaecerPontas(topo = 0.dp, base = ESMAECIDO_DO_PE) else Modifier)
+                    )
+                    // As abas entram e saem deslizando pela direita (por exemplo, ao abrir os ajustes do
+                    // ano), e a tela do centro acompanha, crescendo ou encolhendo no lugar delas
+                    AnimatedVisibility(
+                        visible = entradaAtual?.mostraAbasDisciplinas == true,
+                        enter = slideInHorizontally { largura -> largura } + expandHorizontally(),
+                        exit = slideOutHorizontally { largura -> largura } + shrinkHorizontally(),
+                    ) {
+                        AbasDaSecao(
+                            entrada = entradaDaSecao,
+                            disciplinas = disciplinas,
+                            siglas = siglas,
+                            estilo = estiloDasAbas,
+                            onAbrirBoletimGeral = { navController.abrirBoletimGeral() },
+                            onAbrirDisciplina = { id -> navController.abrirDisciplina(id) },
+                        )
+                    }
                 }
             }
-        },
-        bottomBar = {
-            // Desce e sobe como as abas saem e entram pela direita: nas telas que abrem por cima, sai
-            AnimatedVisibility(
-                visible = entradaAtual?.secao != null,
-                enter = slideInVertically { altura -> altura } + fadeIn(),
-                exit = slideOutVertically { altura -> altura } + fadeOut(),
-            ) {
-                BarraDeNavegacao(
-                    itens = ITENS_DA_BARRA,
-                    aberto = secao?.ordinal ?: 0,
-                    onTocar = { i -> navController.tocarNaSecao(Secao.entries[i], aberta = secao) },
-                )
-            }
-        },
-    ) { paddingValues ->
-        Row(
-            modifier = Modifier
-                .padding(paddingValues)
-                // As telas têm Scaffold próprio: assim elas não somam de novo as barras do sistema
-                .consumeWindowInsets(paddingValues)
-                .fillMaxSize(),
+        }
+        // Por cima da tela e das abas. Desce e sobe como as abas saem e entram pela direita: nas telas
+        // que abrem por cima, sai
+        AnimatedVisibility(
+            visible = comBarra,
+            modifier = Modifier.align(Alignment.BottomCenter),
+            enter = slideInVertically { altura -> altura } + fadeIn(),
+            exit = slideOutVertically { altura -> altura } + fadeOut(),
         ) {
-            AppNavHost(
-                navController = navController,
-                modifier = Modifier
-                    .weight(1f)
-                    .fillMaxHeight()
+            BarraDeNavegacao(
+                itens = ITENS_DA_BARRA,
+                aberto = secao?.ordinal ?: 0,
+                onTocar = { i -> navController.tocarNaSecao(Secao.entries[i], aberta = secao) },
+                fundo = fundoDaBarra,
             )
-            // As abas entram e saem deslizando pela direita (por exemplo, ao abrir os ajustes do
-            // ano), e a tela do centro acompanha, crescendo ou encolhendo no lugar delas
-            AnimatedVisibility(
-                visible = entradaAtual?.mostraAbasDisciplinas == true,
-                enter = slideInHorizontally { largura -> largura } + expandHorizontally(),
-                exit = slideOutHorizontally { largura -> largura } + shrinkHorizontally(),
-            ) {
-                AbasDaSecao(
-                    entrada = entradaDaSecao,
-                    disciplinas = disciplinas,
-                    siglas = siglas,
-                    estilo = estiloDasAbas,
-                    onAbrirBoletimGeral = { navController.abrirBoletimGeral() },
-                    onAbrirDisciplina = { id -> navController.abrirDisciplina(id) },
-                )
-            }
         }
     }
 }
 
 private val ITENS_DA_BARRA = Secao.entries.map { it.item }
+
+// O pé da tela da seção que some aos poucos, atrás da barra do sistema e da faixa desfocada
+private val ESMAECIDO_DO_PE = 24.dp
 
 /**
  * O seletor embaixo do aluno, o da seção aberta: os períodos no Boletim, dia, semana ou mês na
@@ -244,8 +281,8 @@ private fun AbasDaSecao(
             onAbrirDisciplina = { id -> entrada.filtrarAgenda(id) },
             estilo = estilo,
             siglas = siglas,
-            nomeDoGeral = "Todas as matérias",
-            siglaDoGeral = "Todas",
+            // A primeira aba, de todas as matérias, como o Boletim Geral; a sigla é o mesmo "Geral"
+            nomeDoGeral = "Agenda Geral",
         )
     } else {
         AbasDisciplinas(
