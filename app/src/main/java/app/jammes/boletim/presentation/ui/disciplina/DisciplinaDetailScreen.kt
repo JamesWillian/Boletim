@@ -679,51 +679,51 @@ private fun AvaliacaoItem(
         if (mostrarPeso && avaliacao.tipo == TipoAvaliacao.NORMAL) "Peso ${formatarNumero(avaliacao.peso)}" else null,
     ).joinToString(" · ")
 
-    Row(
+    Column(
         modifier = modifier
             .fillMaxWidth()
             .then(if (onClick != null) Modifier.clickable(onClickLabel = "Editar avaliação", onClick = onClick) else Modifier)
             .padding(horizontal = Espacos.l, vertical = Espacos.m),
-        verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (avaliacao.tipo != TipoAvaliacao.NORMAL) {
-            SeloDoTipo(avaliacao.tipo)
-            Spacer(Modifier.width(Espacos.m))
-        }
-        Column(Modifier.weight(1f)) {
-            Text(
-                text = avaliacao.nome,
-                style = MaterialTheme.typography.bodyLarge,
-                fontWeight = FontWeight.Medium,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-            )
-            if (descricao.isNotEmpty()) {
-                Text(
-                    text = descricao,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            if (avaliacao.tipo != TipoAvaliacao.NORMAL) {
+                SeloDoTipo(avaliacao.tipo)
+                Spacer(Modifier.width(Espacos.m))
             }
-            // Os assuntos da prova, quando foram anotados: duas linhas, o resto fica no formulário
-            avaliacao.descricao?.let { assuntos ->
+            Column(Modifier.weight(1f)) {
                 Text(
-                    text = assuntos,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    text = avaliacao.nome,
+                    style = MaterialTheme.typography.bodyLarge,
+                    fontWeight = FontWeight.Medium,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.padding(top = 2.dp),
                 )
+                if (descricao.isNotEmpty()) {
+                    Text(
+                        text = descricao,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+            Spacer(Modifier.width(Espacos.l))
+            val nota = avaliacao.nota
+            if (nota == null) {
+                // Ainda não aconteceu (ou a nota não saiu): não entra na média. Igual à do formulário.
+                PilulaAgendada()
+            } else {
+                NotaLancada(nota = nota, avaliacao = avaliacao, regra = regra)
             }
         }
-        Spacer(Modifier.width(Espacos.l))
-        val nota = avaliacao.nota
-        if (nota == null) {
-            // Ainda não aconteceu (ou a nota não saiu): não entra na média. Igual à do formulário.
-            PilulaAgendada()
-        } else {
-            NotaLancada(nota = nota, avaliacao = avaliacao, regra = regra)
+        // Os assuntos da prova, quando foram anotados: embaixo de tudo, na largura inteira do item
+        // (do selo até a nota), e o texto inteiro, sem cortar
+        avaliacao.descricao?.let { assuntos ->
+            Text(
+                text = assuntos,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(top = Espacos.xs),
+            )
         }
     }
 }
