@@ -2,6 +2,7 @@ package app.jammes.boletim.di
 
 import app.jammes.boletim.data.repository.AlunoRepositoryImpl
 import app.jammes.boletim.data.repository.AnoLetivoRepositoryImpl
+import app.jammes.boletim.data.repository.AtividadeRepositoryImpl
 import app.jammes.boletim.data.repository.AvaliacaoRepositoryImpl
 import app.jammes.boletim.data.repository.BackupRepositoryImpl
 import app.jammes.boletim.data.repository.ConfiguracoesRepositoryImpl
@@ -15,6 +16,7 @@ import app.jammes.boletim.data.repository.RegraAvaliacaoRepositoryImpl
 import app.jammes.boletim.data.repository.TransacaoImpl
 import app.jammes.boletim.domain.repository.AlunoRepository
 import app.jammes.boletim.domain.repository.AnoLetivoRepository
+import app.jammes.boletim.domain.repository.AtividadeRepository
 import app.jammes.boletim.domain.repository.AvaliacaoRepository
 import app.jammes.boletim.domain.repository.BackupRepository
 import app.jammes.boletim.domain.repository.ConfiguracoesRepository
@@ -87,4 +89,8 @@ abstract class RepositoryModule {
     @Binds
     @Singleton
     abstract fun bindNotificacaoRepository(impl: NotificacaoRepositoryImpl): NotificacaoRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindAtividadeRepository(impl: AtividadeRepositoryImpl): AtividadeRepository
 }

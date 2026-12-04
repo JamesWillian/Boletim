@@ -66,7 +66,10 @@ import app.jammes.boletim.presentation.ui.theme.IconesDisciplina
  * O [estilo], escolhido nas configurações, diz o que vai embaixo do ícone: nada, a sigla
  * ([siglas], pelo id da disciplina) ou o nome inteiro, na vertical.
  *
- * @param disciplinaAbertaId disciplina aberta no centro; null quando é o Boletim Geral.
+ * A primeira aba é a de todas as disciplinas juntas: o Boletim Geral, e na agenda "Todas"
+ * ([nomeDoGeral] e [siglaDoGeral]).
+ *
+ * @param disciplinaAbertaId disciplina aberta no centro; null quando é a primeira aba.
  */
 @Composable
 fun AbasDisciplinas(
@@ -77,6 +80,8 @@ fun AbasDisciplinas(
     modifier: Modifier = Modifier,
     estilo: EstiloDasAbas = EstiloDasAbas.ICONES_E_DESCRICAO,
     siglas: Map<Long, String> = emptyMap(),
+    nomeDoGeral: String = "Boletim Geral",
+    siglaDoGeral: String = SIGLA_DO_BOLETIM_GERAL,
 ) {
     val corGeral = MaterialTheme.colorScheme.primary
     val corAberta by animateColorAsState(
@@ -127,8 +132,8 @@ fun AbasDisciplinas(
             AbaDisciplina(
                 cor = corGeral,
                 icone = Icons.Filled.GridView,
-                nome = "Boletim Geral",
-                sigla = SIGLA_DO_BOLETIM_GERAL,
+                nome = nomeDoGeral,
+                sigla = siglaDoGeral,
                 estilo = estilo,
                 isSelected = disciplinaAbertaId == null,
                 onClick = onAbrirBoletimGeral

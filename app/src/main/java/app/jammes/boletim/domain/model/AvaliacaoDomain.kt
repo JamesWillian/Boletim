@@ -13,7 +13,8 @@ data class AvaliacaoDomain(
     val peso: Double,
     val tipo: TipoAvaliacao = TipoAvaliacao.NORMAL,
     val data: LocalDate?,
-    val criadoEm: Instant
+    val criadoEm: Instant,
+    val descricao: String? = null, // os assuntos da prova; opcional
 )
 
 /**

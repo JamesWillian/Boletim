@@ -3,6 +3,7 @@ package app.jammes.boletim.data.repository
 import app.jammes.boletim.data.local.preferences.ConfiguracoesPreferences
 import app.jammes.boletim.domain.model.Configuracoes
 import app.jammes.boletim.domain.model.DisposicaoDoBoletim
+import app.jammes.boletim.domain.model.VisaoDaAgenda
 import app.jammes.boletim.domain.model.EstiloDasAbas
 import app.jammes.boletim.domain.model.Tema
 import app.jammes.boletim.domain.repository.ConfiguracoesRepository
@@ -22,6 +23,8 @@ class ConfiguracoesRepositoryImpl @Inject constructor(
 
     override suspend fun salvarDisposicaoDoBoletim(disposicao: DisposicaoDoBoletim) =
         prefs.salvarDisposicaoDoBoletim(disposicao)
+
+    override suspend fun salvarVisaoDaAgenda(visao: VisaoDaAgenda) = prefs.salvarVisaoDaAgenda(visao)
 
     override suspend fun salvarBackupAutomatico(ligado: Boolean) = prefs.salvarBackupAutomatico(ligado)
 

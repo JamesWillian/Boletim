@@ -33,7 +33,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Assignment
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.outlined.EventAvailable
-import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.SearchOff
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -87,7 +86,8 @@ import app.jammes.boletim.presentation.ui.components.CarregandoDiscreto
 import app.jammes.boletim.presentation.ui.components.ChaveTracejada
 import app.jammes.boletim.presentation.ui.components.ChavesCompartilhadas
 import app.jammes.boletim.presentation.ui.components.EstadoVazio
-import app.jammes.boletim.presentation.ui.components.Pilula
+import app.jammes.boletim.presentation.ui.components.GrupoEmCartao
+import app.jammes.boletim.presentation.ui.components.PilulaAgendada
 import app.jammes.boletim.presentation.ui.components.SeloDisciplina
 import app.jammes.boletim.presentation.ui.components.SeloDoTipo
 import app.jammes.boletim.presentation.ui.components.elementoCompartilhado
@@ -434,7 +434,7 @@ private fun LazyListScope.listaDeAvaliacoes(
     } else {
         detalhe.avaliacoesPorPeriodo.forEach { grupo ->
             item(key = "avaliacoes-${grupo.periodo.id}") {
-                GrupoDoPeriodo(
+                GrupoEmCartao(
                     titulo = tituloDoGrupo(grupo.periodo, detalhe),
                     itens = grupo.avaliacoes,
                     modifier = Modifier.animateItem(),
@@ -451,7 +451,7 @@ private fun LazyListScope.listaDeAvaliacoes(
         // A final é do ano, não de um período: tem o grupo dela, depois de todos
         if (detalhe.finais.isNotEmpty()) {
             item(key = "avaliacoes-final") {
-                GrupoDoPeriodo(
+                GrupoEmCartao(
                     titulo = "FINAL",
                     itens = detalhe.finais,
                     modifier = Modifier.animateItem(),
@@ -497,57 +497,13 @@ private fun LazyListScope.listaDeFaltas(
     } else {
         detalhe.faltasPorPeriodo.forEach { grupo ->
             item(key = "faltas-${grupo.periodo.id}") {
-                GrupoDoPeriodo(
+                GrupoEmCartao(
                     titulo = tituloDoGrupo(grupo.periodo, detalhe),
                     itens = grupo.faltas,
                     modifier = Modifier.animateItem(),
                 ) { falta ->
                     FaltaItem(falta = falta, onClick = onAbrir?.let { abrir -> { abrir(falta.id) } })
                 }
-            }
-        }
-    }
-}
-
-/**
- * Um período da lista: o [titulo] em cima e os itens juntos num card, separados por linhas finas.
- * As duas abas usam, para avaliações e faltas se agruparem do mesmo jeito.
- *
- * Quem chama passa o animateItem: como cada aba tem as suas chaves, ao trocar o período ou a aba
- * os grupos entram e saem no lugar, e os de baixo deslizam em vez de pular.
- */
-@Composable
-private fun <T> GrupoDoPeriodo(
-    titulo: String?,
-    itens: List<T>,
-    modifier: Modifier = Modifier,
-    linha: @Composable (T) -> Unit,
-) {
-    Column(modifier.padding(bottom = Espacos.m)) {
-        if (titulo != null) {
-            Text(
-                text = titulo,
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.padding(start = Espacos.xs, top = Espacos.xs, bottom = Espacos.s),
-            )
-        }
-        Card(
-            // Item novo ou apagado: o card cresce ou encolhe suave
-            modifier = Modifier.animateContentSize(),
-            colors = CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
-            ),
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-        ) {
-            itens.forEachIndexed { i, item ->
-                if (i > 0) {
-                    HorizontalDivider(
-                        modifier = Modifier.padding(horizontal = Espacos.l),
-                        color = MaterialTheme.colorScheme.outlineVariant,
-                    )
-                }
-                linha(item)
             }
         }
     }
@@ -749,28 +705,53 @@ private fun AvaliacaoItem(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
+            // Os assuntos da prova, quando foram anotados: duas linhas, o resto fica no formulário
+            avaliacao.descricao?.let { assuntos ->
+                Text(
+                    text = assuntos,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.padding(top = 2.dp),
+                )
+            }
         }
         Spacer(Modifier.width(Espacos.l))
         val nota = avaliacao.nota
         if (nota == null) {
             // Ainda não aconteceu (ou a nota não saiu): não entra na média. Igual à do formulário.
-            Pilula(texto = "Agendada", cor = MaterialTheme.colorScheme.primary, icone = Icons.Outlined.Schedule)
+            PilulaAgendada()
         } else {
-            Column(horizontalAlignment = Alignment.End) {
-                Text(
-                    // Mesmo formato da média (7,0 · 8,5 · 8,75)
-                    text = formatarMedia(nota),
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.SemiBold,
-                    color = corDaNota(nota, avaliacao.notaMaxima, regra, avaliacao.tipo),
-                )
-                Text(
-                    text = "de ${formatarNumero(avaliacao.notaMaxima)}",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
+            NotaLancada(nota = nota, avaliacao = avaliacao, regra = regra)
         }
+    }
+}
+
+/**
+ * A nota lançada, grande e na cor da situação perto da mínima, com "de 10" embaixo. A lista do detalhe
+ * e a agenda mostram a nota assim.
+ */
+@Composable
+internal fun NotaLancada(
+    nota: Double,
+    avaliacao: AvaliacaoDomain,
+    regra: RegraAvaliacaoDomain,
+    modifier: Modifier = Modifier,
+) {
+    Column(modifier, horizontalAlignment = Alignment.End) {
+        Text(
+            // Mesmo formato da média (7,0 · 8,5 · 8,75)
+            text = formatarMedia(nota),
+            style = MaterialTheme.typography.titleLarge,
+            fontWeight = FontWeight.SemiBold,
+            color = corDaNota(nota, avaliacao.notaMaxima, regra, avaliacao.tipo),
+        )
+        Text(
+            text = "de ${formatarNumero(avaliacao.notaMaxima)}",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
 

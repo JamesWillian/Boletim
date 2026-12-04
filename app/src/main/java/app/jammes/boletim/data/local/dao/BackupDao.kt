@@ -5,6 +5,7 @@ import androidx.room.Insert
 import androidx.room.Query
 import app.jammes.boletim.data.local.entity.AlunoEntity
 import app.jammes.boletim.data.local.entity.AnoLetivoEntity
+import app.jammes.boletim.data.local.entity.AtividadeEntity
 import app.jammes.boletim.data.local.entity.AvaliacaoEntity
 import app.jammes.boletim.data.local.entity.DisciplinaEntity
 import app.jammes.boletim.data.local.entity.FaltaEntity
@@ -43,7 +44,13 @@ interface BackupDao {
     @Query("SELECT * FROM falta ORDER BY id")
     suspend fun faltas(): List<FaltaEntity>
 
+    @Query("SELECT * FROM atividade ORDER BY id")
+    suspend fun atividades(): List<AtividadeEntity>
+
     // Apagar vai dos filhos para os pais: a matéria de uma disciplina não sai antes dela (RESTRICT)
+
+    @Query("DELETE FROM atividade")
+    suspend fun apagarAtividades()
 
     @Query("DELETE FROM falta")
     suspend fun apagarFaltas()
@@ -95,4 +102,7 @@ interface BackupDao {
 
     @Insert
     suspend fun inserirFaltas(faltas: List<FaltaEntity>)
+
+    @Insert
+    suspend fun inserirAtividades(atividades: List<AtividadeEntity>)
 }

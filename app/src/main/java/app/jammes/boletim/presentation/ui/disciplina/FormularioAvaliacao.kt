@@ -19,6 +19,7 @@ import app.jammes.boletim.presentation.ui.anoletivo.feminino
 import app.jammes.boletim.presentation.ui.anoletivo.nomeDoPeriodo
 import app.jammes.boletim.presentation.ui.anoletivo.passo
 import app.jammes.boletim.presentation.ui.boletim.formatarMedia
+import app.jammes.boletim.presentation.ui.components.DiasDoCalendario
 import java.io.Serializable
 import java.math.RoundingMode
 import java.text.NumberFormat
@@ -30,6 +31,8 @@ import java.util.Locale
  * Os campos do formulário de avaliação, do jeito que estão na tela: os números ficam como texto,
  * para aceitar o que está no meio da digitação ("8," ou vazio). É Serializable para o
  * rememberSaveable guardar: o que já foi digitado sobrevive a girar a tela.
+ *
+ * A [descricao] é opcional: os assuntos da prova, o que estudar. Vazia, a avaliação grava sem ela.
  *
  * Sem nota, a avaliação fica agendada: ainda não aconteceu, ou a nota não saiu, e fica fora da
  * média. Uma avaliação depois de hoje só pode ficar agendada. A data é obrigatória; só fica vazia
@@ -47,6 +50,7 @@ data class FormularioAvaliacao(
     val tipo: TipoAvaliacao,
     val periodoId: Long?,
     val data: LocalDate?,
+    val descricao: String = "",
 ) : Serializable {
 
     /** Sem nota: a avaliação fica agendada e não entra na média até a nota ser lançada. */
@@ -119,6 +123,7 @@ data class FormularioAvaliacao(
             // A final é do ano inteiro: não fica em nenhum período
             periodoId = if (tipo == TipoAvaliacao.FINAL) null else periodoId,
             data = data,
+            descricao = descricao.trim().ifEmpty { null },
         )
     }
 
@@ -162,12 +167,13 @@ data class FormularioAvaliacao(
 
     /**
      * O formulário da próxima avaliação, depois de gravar esta com "Outra": o que costuma se
-     * repetir numa sequência (data, período, valor e peso) fica; o nome e a nota esvaziam. O tipo
+     * repetir numa sequência (data, período, valor e peso) fica; o nome, a nota e a descrição, que são
+     * de cada uma, esvaziam. O tipo
      * também fica, menos depois de uma recuperação ou de uma final: só cabe uma, então a próxima
      * volta a ser normal (com os [periodos], como em [comTipo]).
      */
     fun paraAProxima(periodos: List<PeriodoDomain>): FormularioAvaliacao {
-        val limpo = copy(nome = "", nota = "")
+        val limpo = copy(nome = "", nota = "", descricao = "")
         return if (tipo == TipoAvaliacao.NORMAL) limpo else limpo.comTipo(TipoAvaliacao.NORMAL, periodos)
     }
 
@@ -232,6 +238,7 @@ data class FormularioAvaliacao(
             tipo = avaliacao.tipo,
             periodoId = avaliacao.periodoId,
             data = avaliacao.data,
+            descricao = avaliacao.descricao.orEmpty(),
         )
 
         /** Os caracteres que uma nota pode ter: até 6, só algarismos e uma vírgula (ou ponto). */
@@ -257,27 +264,6 @@ internal val FAIXA_DO_PESO = 0.5..10.0
 internal fun intervaloDaFinal(periodos: List<PeriodoDomain>): ClosedRange<LocalDate>? {
     val ano = periodos.intervalo() ?: return null
     return ano.start..maxOf(ano.endInclusive, LocalDate.of(ano.endInclusive.year, 12, 31))
-}
-
-/**
- * Os dias do [inicio] ao [fim], os dois inclusive; um lado null não tem limite. Pode não caber
- * nenhum (início depois do fim): um período que ainda não começou, com a nota já digitada.
- */
-data class DiasDoCalendario(val inicio: LocalDate?, val fim: LocalDate?) {
-
-    val vazio: Boolean
-        get() = inicio != null && fim != null && inicio > fim
-
-    operator fun contains(dia: LocalDate): Boolean =
-        (inicio == null || dia >= inicio) && (fim == null || dia <= fim)
-
-    /** O dia mais perto de [dia] entre os que cabem; sem nenhum, o próprio [dia]. */
-    fun maisPerto(dia: LocalDate): LocalDate = when {
-        vazio -> dia
-        inicio != null && dia < inicio -> inicio
-        fim != null && dia > fim -> fim
-        else -> dia
-    }
 }
 
 /** A frase embaixo da nota e se ela é um erro. */

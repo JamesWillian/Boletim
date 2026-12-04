@@ -6,6 +6,7 @@ import app.jammes.boletim.data.local.AppDatabase
 import app.jammes.boletim.data.local.MateriasPadraoCallback
 import app.jammes.boletim.data.local.dao.AlunoDao
 import app.jammes.boletim.data.local.dao.AnoLetivoDao
+import app.jammes.boletim.data.local.dao.AtividadeDao
 import app.jammes.boletim.data.local.dao.AvaliacaoDao
 import app.jammes.boletim.data.local.dao.BackupDao
 import app.jammes.boletim.data.local.dao.DisciplinaDao
@@ -66,4 +67,7 @@ object DatabaseModule {
 
     @Provides
     fun provideNotificacaoDao(db: AppDatabase): NotificacaoDao = db.notificacaoDao()
+
+    @Provides
+    fun provideAtividadeDao(db: AppDatabase): AtividadeDao = db.atividadeDao()
 }

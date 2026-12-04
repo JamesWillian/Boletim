@@ -12,18 +12,20 @@ import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.window.DialogProperties
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavController
 import androidx.navigation.NavDestination.Companion.hasRoute
-import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.dialog
 import androidx.navigation.compose.navigation
 import androidx.navigation.toRoute
+import app.jammes.boletim.presentation.ui.agenda.AgendaScreen
 import app.jammes.boletim.presentation.ui.aluno.AlunoScreen
 import app.jammes.boletim.presentation.ui.anoletivo.AnoLetivoScreen
 import app.jammes.boletim.presentation.ui.backup.BackupScreen
@@ -35,18 +37,21 @@ import app.jammes.boletim.presentation.ui.components.LocalEscopoCompartilhado
 import app.jammes.boletim.presentation.ui.components.LocalEscopoDaTela
 import app.jammes.boletim.presentation.ui.disciplina.DisciplinaDetailScreen
 import app.jammes.boletim.presentation.ui.disciplina.EditarDisciplinaScreen
+import app.jammes.boletim.presentation.ui.horarios.HorariosScreen
 import app.jammes.boletim.presentation.ui.materia.MateriaScreen
 import app.jammes.boletim.presentation.ui.notificacoes.ConfiguracoesDasNotificacoesScreen
 import app.jammes.boletim.presentation.ui.notificacoes.NotificacoesScreen
 import app.jammes.boletim.presentation.ui.onboarding.NovoAnoLetivoScreen
 import app.jammes.boletim.presentation.ui.onboarding.OnboardingScreen
+import kotlinx.coroutines.flow.StateFlow
 
 /**
  * Grafo de navegação: decide qual tela ocupa o centro do [AppScaffold].
  *
- * Segue a árvore de [Routes]. Tela nova que precisa das abas de disciplinas entra dentro de
- * `navigation<Routes.Boletim>`; as outras ficam fora e aparecem sem elas ([mostraAbasDisciplinas]).
- * Um `dialog` abre por cima da tela atual, e a moldura continua a dela.
+ * Segue a árvore de [Routes]. As telas das seções da barra de baixo ([Secao]) vêm primeiro: as do
+ * Boletim, dentro de `navigation<Routes.Boletim>`, a agenda e os horários. As outras abrem por cima
+ * delas, sem a barra e sem as abas ([mostraAbasDisciplinas]). Um `dialog` abre por cima da tela
+ * atual, e a moldura continua a dela.
  *
  * O [SharedTransitionLayout] em volta é o que deixa o card do Boletim se transformar no resumo do
  * detalhe: as telas que participam recebem a própria animação por [LocalEscopoDaTela].
@@ -82,6 +87,15 @@ fun AppNavHost(
                             )
                         }
                     }
+                }
+                // Também com as abas, que aqui filtram a matéria. O filtro fica na própria entrada, onde
+                // a moldura também mexe, quando uma aba é tocada
+                composable<Routes.Agenda> { entrada ->
+                    val filtro by entrada.filtroDaAgenda.collectAsStateWithLifecycle()
+                    AgendaScreen(filtro = filtro, onFiltrar = entrada::filtrarAgenda)
+                }
+                composable<Routes.Horarios> {
+                    HorariosScreen()
                 }
 
                 // Sem as abas
@@ -396,9 +410,22 @@ val NavBackStackEntry.mostraIdentificacao: Boolean
         !destination.hasRoute<Routes.Notificacoes>() &&
         !destination.hasRoute<Routes.ConfiguracoesDasNotificacoes>()
 
-/** As abas aparecem em toda tela que está dentro do grafo [Routes.Boletim]. */
+/** As abas aparecem nas telas do Boletim, onde abrem as disciplinas, e na agenda, onde filtram. */
 val NavBackStackEntry.mostraAbasDisciplinas: Boolean
-    get() = destination.hierarchy.any { it.hasRoute<Routes.Boletim>() }
+    get() = secao == Secao.BOLETIM || secao == Secao.AGENDA
+
+/**
+ * A disciplina que a agenda mostra: a da aba aberta; null, todas. Fica guardada na própria entrada da
+ * agenda, que a moldura muda pelas abas ([filtrarAgenda]) e a tela lê.
+ */
+val NavBackStackEntry.filtroDaAgenda: StateFlow<Long?>
+    get() = savedStateHandle.getStateFlow(FILTRO_DA_AGENDA, null)
+
+fun NavBackStackEntry.filtrarAgenda(disciplinaId: Long?) {
+    savedStateHandle[FILTRO_DA_AGENDA] = disciplinaId
+}
+
+private const val FILTRO_DA_AGENDA = "filtroDaAgenda"
 
 /** Disciplina aberta no centro; null em qualquer outra tela, inclusive no Boletim Geral. */
 val NavBackStackEntry.disciplinaAbertaId: Long?

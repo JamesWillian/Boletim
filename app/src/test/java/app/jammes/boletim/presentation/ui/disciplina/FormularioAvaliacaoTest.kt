@@ -8,6 +8,7 @@ import app.jammes.boletim.domain.model.StatusDisciplina
 import app.jammes.boletim.domain.model.TipoAvaliacao
 import app.jammes.boletim.domain.model.TipoMedia
 import app.jammes.boletim.domain.model.TipoPeriodo
+import app.jammes.boletim.presentation.ui.components.DiasDoCalendario
 import app.jammes.boletim.presentation.ui.disciplina.FormularioAvaliacao.Acao
 import app.jammes.boletim.presentation.ui.disciplina.FormularioAvaliacao.Problema
 import org.junit.Assert.assertEquals
@@ -480,6 +481,29 @@ class FormularioAvaliacaoTest {
         assertEquals("daqui a 4 semanas", daquiA(HOJE.plusDays(34), HOJE))
         assertEquals("daqui a 1 mês", daquiA(HOJE.plusDays(35), HOJE))
         assertEquals("daqui a 2 meses", daquiA(HOJE.plusDays(70), HOJE))
+    }
+
+    // A descrição --------------------------------------------------------------------------------
+
+    @Test fun `a descricao vai sem os espacos das pontas, e so espacos grava sem descricao`() {
+        val formulario = FormularioAvaliacao.de(NOVA).copy(nome = "Prova 4")
+
+        assertEquals(
+            "Frações e decimais",
+            formulario.copy(descricao = "  Frações e decimais \n").paraGravar(NOVA, comPeso = false, HOJE)!!.descricao,
+        )
+        assertNull(formulario.copy(descricao = "   ").paraGravar(NOVA, comPeso = false, HOJE)!!.descricao)
+    }
+
+    @Test fun `o formulario abre com a descricao gravada`() {
+        assertEquals("Capítulo 5", FormularioAvaliacao.de(NOVA.copy(descricao = "Capítulo 5")).descricao)
+        assertEquals("", FormularioAvaliacao.de(NOVA).descricao)
+    }
+
+    @Test fun `outra recomeca sem a descricao, que e de cada avaliacao`() {
+        val gravada = FormularioAvaliacao.de(NOVA).copy(nome = "Prova 4", descricao = "Frações")
+
+        assertEquals("", gravada.paraAProxima(PERIODOS).descricao)
     }
 
     private companion object {

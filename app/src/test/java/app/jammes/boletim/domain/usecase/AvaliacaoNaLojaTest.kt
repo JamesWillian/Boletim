@@ -97,6 +97,7 @@ class AvaliacaoNaLojaTest {
         override suspend fun contarComNota() = comNota
         override fun observeByDisciplina(disciplinaId: Long): Flow<List<AvaliacaoDomain>> = emptyFlow()
         override fun observeByPeriodo(periodoId: Long): Flow<List<AvaliacaoDomain>> = emptyFlow()
+        override fun observeByAnoLetivo(anoLetivoId: Long): Flow<List<AvaliacaoDomain>> = emptyFlow()
         override suspend fun upsert(avaliacao: AvaliacaoDomain) = 0L
         override suspend fun delete(avaliacao: AvaliacaoDomain) = Unit
     }

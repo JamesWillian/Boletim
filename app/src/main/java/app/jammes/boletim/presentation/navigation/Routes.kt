@@ -7,9 +7,11 @@ import kotlinx.serialization.Serializable
  *
  * ```
  * Routes
- * ├── Boletim                  grafo: telas COM as abas de disciplinas
- * │   ├── Geral                BoletimScreen
- * │   └── Disciplina(id)       DisciplinaDetailScreen
+ * ├── Boletim                  grafo: telas COM as abas de disciplinas ┐
+ * │   ├── Geral                BoletimScreen                           │ as seções da barra de baixo (Secao):
+ * │   └── Disciplina(id)       DisciplinaDetailScreen                  │ a agenda e os horários abrem por
+ * ├── Agenda                   AgendaScreen, COM as abas, que filtram  │ cima do Boletim, um de cada vez
+ * ├── Horarios                 HorariosScreen                          ┘
  * ├── Materia                  MateriaScreen           ┐ telas SEM as abas; o cadastro de matérias, aberta pelo perfil
  * ├── AnoLetivo                AnoLetivoScreen         │
  * ├── EditarDisciplina(id)     EditarDisciplinaScreen  │ aberta pelo Editar do detalhe
@@ -43,6 +45,12 @@ object Routes {
             val abaDeFaltas: Boolean = false,
         )
     }
+
+    /** As avaliações e as atividades por dia, semana ou mês; as abas da lateral filtram a matéria. */
+    @Serializable data object Agenda
+
+    /** Os horários das aulas. Ainda por fazer: por enquanto, só o aviso de que vem aí. */
+    @Serializable data object Horarios
 
     @Serializable data object Materia
     @Serializable data object AnoLetivo

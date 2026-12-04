@@ -36,5 +36,7 @@ class NomeDaTelaTest {
     @Test fun `o nome sai do serialName das rotas`() {
         assertEquals("Aluno", nomeDaTela(serializer<Routes.Aluno>().descriptor.serialName))
         assertEquals("Boletim.Disciplina", nomeDaTela(serializer<Routes.Boletim.Disciplina>().descriptor.serialName))
+        assertEquals("Agenda", nomeDaTela(serializer<Routes.Agenda>().descriptor.serialName))
+        assertEquals("Horarios", nomeDaTela(serializer<Routes.Horarios>().descriptor.serialName))
     }
 }

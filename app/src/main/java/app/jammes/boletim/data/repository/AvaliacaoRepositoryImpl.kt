@@ -27,6 +27,9 @@ class AvaliacaoRepositoryImpl @Inject constructor(
         }
     }
 
+    override fun observeByAnoLetivo(anoLetivoId: Long): Flow<List<AvaliacaoDomain>> =
+        avaliacaoDao.observarPorAnoLetivo(anoLetivoId).map { avaliacoes -> avaliacoes.map { it.toDomain() } }
+
     override suspend fun contarComNota(): Int = avaliacaoDao.contarComNota()
 
     override suspend fun upsert(avaliacao: AvaliacaoDomain): Long {

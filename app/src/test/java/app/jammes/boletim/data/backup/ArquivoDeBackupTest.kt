@@ -2,6 +2,7 @@ package app.jammes.boletim.data.backup
 
 import app.jammes.boletim.data.local.entity.AlunoEntity
 import app.jammes.boletim.data.local.entity.AnoLetivoEntity
+import app.jammes.boletim.data.local.entity.AtividadeEntity
 import app.jammes.boletim.data.local.entity.AvaliacaoEntity
 import app.jammes.boletim.data.local.entity.DisciplinaEntity
 import app.jammes.boletim.data.local.entity.FaltaEntity
@@ -9,6 +10,12 @@ import app.jammes.boletim.data.local.entity.MateriaEntity
 import app.jammes.boletim.data.local.entity.PeriodoEntity
 import app.jammes.boletim.data.local.entity.RegraAvaliacaoEntity
 import app.jammes.boletim.domain.model.BackupInvalidoException
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
@@ -56,6 +63,7 @@ class ArquivoDeBackupTest {
             RegraAvaliacaoEntity::class.java to RegraJson::class.java,
             AvaliacaoEntity::class.java to AvaliacaoJson::class.java,
             FaltaEntity::class.java to FaltaJson::class.java,
+            AtividadeEntity::class.java to AtividadeJson::class.java,
         )
 
         pares.forEach { (entidade, json) ->
@@ -94,6 +102,20 @@ class ArquivoDeBackupTest {
         val lido = lerBackup(versao1)
 
         assertEquals(COPIA.materias.map { it.copy(fonte = 2) }, lido.copia.materias)
+    }
+
+    @Test fun `arquivo da versao 2 abre, sem atividades e sem a descricao das avaliacoes`() {
+        // A versão 2 ainda não tinha as atividades nem a descrição da avaliação
+        val raiz = Json.parseToJsonElement(escreverBackup(COPIA, EXPORTADO_EM)).jsonObject
+        val avaliacoes = raiz.getValue("avaliacoes").jsonArray.map { JsonObject(it.jsonObject - "descricao") }
+        val versao2 = JsonObject(
+            raiz - "atividades" + ("versao" to JsonPrimitive(2)) + ("avaliacoes" to JsonArray(avaliacoes))
+        ).toString()
+
+        val lido = lerBackup(versao2)
+
+        assertEquals(emptyList<AtividadeEntity>(), lido.copia.atividades)
+        assertEquals(COPIA.avaliacoes.map { it.copy(descricao = null) }, lido.copia.avaliacoes)
     }
 
     // O que não é backup -------------------------------------------------------------------
@@ -147,6 +169,12 @@ class ArquivoDeBackupTest {
         assertEquals(BACKUP_ALTERADO, motivo(escreverBackup(copia, EXPORTADO_EM)))
     }
 
+    @Test fun `atividade de uma disciplina que nao esta no arquivo e backup alterado`() {
+        val copia = COPIA.copy(atividades = listOf(COPIA.atividades[0].copy(disciplinaId = 99)))
+
+        assertEquals(BACKUP_ALTERADO, motivo(escreverBackup(copia, EXPORTADO_EM)))
+    }
+
     @Test fun `id repetido numa tabela e backup alterado`() {
         val copia = COPIA.copy(alunos = COPIA.alunos + aluno(id = 1, nome = "Outro com o mesmo id"))
 
@@ -161,6 +189,7 @@ class ArquivoDeBackupTest {
             regras = emptyList(),
             avaliacoes = emptyList(),
             faltas = emptyList(),
+            atividades = emptyList(),
         )
 
         assertEquals(SEM_ANO_LETIVO, motivo(escreverBackup(soOAluno, EXPORTADO_EM)))
@@ -239,10 +268,21 @@ class ArquivoDeBackupTest {
                 AvaliacaoEntity(
                     id = 2, disciplinaId = 1, periodoId = null, nome = "Prova final", nota = null, notaMaxima = 10.0,
                     peso = 1.0, tipo = "FINAL", data = null, criadoEm = CRIADO_EM,
+                    descricao = "Capítulos 1 a 4, verbos e crase",
                 ),
             ),
             faltas = listOf(
                 FaltaEntity(id = 1, disciplinaId = 2, periodoId = 2, data = LocalDate.of(2026, 9, 3), qtdAulas = 2),
+            ),
+            atividades = listOf(
+                AtividadeEntity(
+                    id = 1, disciplinaId = 1, nome = "Ler o capítulo 5", descricao = "Páginas 80 a 95",
+                    data = LocalDate.of(2026, 3, 12), concluida = true, criadoEm = CRIADO_EM,
+                ),
+                AtividadeEntity(
+                    id = 2, disciplinaId = 2, nome = "Montar o robô", descricao = null,
+                    data = LocalDate.of(2026, 9, 10), concluida = false, criadoEm = CRIADO_EM,
+                ),
             ),
         )
     }

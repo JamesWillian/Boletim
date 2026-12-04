@@ -1,11 +1,13 @@
 package app.jammes.boletim.data.local
 
+import androidx.room.AutoMigration
 import androidx.room.Database
 import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
 import androidx.room.migration.Migration
 import app.jammes.boletim.data.local.dao.AlunoDao
 import app.jammes.boletim.data.local.dao.AnoLetivoDao
+import app.jammes.boletim.data.local.dao.AtividadeDao
 import app.jammes.boletim.data.local.dao.AvaliacaoDao
 import app.jammes.boletim.data.local.dao.BackupDao
 import app.jammes.boletim.data.local.dao.DisciplinaDao
@@ -16,6 +18,7 @@ import app.jammes.boletim.data.local.dao.PeriodoDao
 import app.jammes.boletim.data.local.dao.RegraAvaliacaoDao
 import app.jammes.boletim.data.local.entity.AlunoEntity
 import app.jammes.boletim.data.local.entity.AnoLetivoEntity
+import app.jammes.boletim.data.local.entity.AtividadeEntity
 import app.jammes.boletim.data.local.entity.AvaliacaoEntity
 import app.jammes.boletim.data.local.entity.DisciplinaEntity
 import app.jammes.boletim.data.local.entity.FaltaEntity
@@ -49,10 +52,15 @@ import app.jammes.boletim.data.mapper.Converters
         MateriaEntity::class,
         PeriodoEntity::class,
         RegraAvaliacaoEntity::class,
-        NotificacaoEntity::class
+        NotificacaoEntity::class,
+        AtividadeEntity::class
     ],
-    version = 1, // 1: a primeira com o schema exportado
-    autoMigrations = [],
+    // 1: a primeira com o schema exportado
+    // 2: a descrição da avaliação e a tabela das atividades da agenda
+    version = 2,
+    autoMigrations = [
+        AutoMigration(from = 1, to = 2), // só coluna e tabela novas: o Room deduz sozinho
+    ],
     exportSchema = true
 )
 @TypeConverters(Converters::class)
@@ -68,6 +76,7 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun regraAvaliacaoDao() : RegraAvaliacaoDao
     abstract fun backupDao() : BackupDao
     abstract fun notificacaoDao() : NotificacaoDao
+    abstract fun atividadeDao() : AtividadeDao
 
     companion object {
 

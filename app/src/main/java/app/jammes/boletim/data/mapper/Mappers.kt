@@ -2,6 +2,7 @@ package app.jammes.boletim.data.mapper
 
 import app.jammes.boletim.data.local.entity.AlunoEntity
 import app.jammes.boletim.data.local.entity.AnoLetivoEntity
+import app.jammes.boletim.data.local.entity.AtividadeEntity
 import app.jammes.boletim.data.local.entity.AvaliacaoEntity
 import app.jammes.boletim.data.local.entity.ContagemDoAluno
 import app.jammes.boletim.data.local.entity.ContagemLancamentos
@@ -14,6 +15,7 @@ import app.jammes.boletim.data.local.entity.PeriodoEntity
 import app.jammes.boletim.data.local.entity.RegraAvaliacaoEntity
 import app.jammes.boletim.domain.model.AlunoDomain
 import app.jammes.boletim.domain.model.AnoLetivoDomain
+import app.jammes.boletim.domain.model.AtividadeDomain
 import app.jammes.boletim.domain.model.AvaliacaoDomain
 import app.jammes.boletim.domain.model.DisciplinaDados
 import app.jammes.boletim.domain.model.TipoAvaliacao
@@ -145,7 +147,8 @@ fun AvaliacaoEntity.toDomain(): AvaliacaoDomain = AvaliacaoDomain(
     peso = peso,
     tipo = TipoAvaliacao.fromString(tipo),
     data = data,
-    criadoEm = criadoEm
+    criadoEm = criadoEm,
+    descricao = descricao
 )
 
 fun AvaliacaoDomain.toEntity(): AvaliacaoEntity = AvaliacaoEntity(
@@ -158,8 +161,32 @@ fun AvaliacaoDomain.toEntity(): AvaliacaoEntity = AvaliacaoEntity(
     peso = peso,
     tipo = TipoAvaliacao.toString(tipo),
     data = data,
+    criadoEm = criadoEm,
+    descricao = descricao.textoOuNull()
+)
+
+fun AtividadeEntity.toDomain(): AtividadeDomain = AtividadeDomain(
+    id = id,
+    disciplinaId = disciplinaId,
+    nome = nome,
+    descricao = descricao,
+    data = data,
+    concluida = concluida,
     criadoEm = criadoEm
 )
+
+fun AtividadeDomain.toEntity(): AtividadeEntity = AtividadeEntity(
+    id = id,
+    disciplinaId = disciplinaId,
+    nome = nome.trim(),
+    descricao = descricao.textoOuNull(),
+    data = data,
+    concluida = concluida,
+    criadoEm = criadoEm
+)
+
+// Um texto opcional sem os espaços das pontas; só espaços é o mesmo que nada
+private fun String?.textoOuNull(): String? = this?.trim()?.takeIf { it.isNotEmpty() }
 
 fun FaltaEntity.toDomain(): FaltaDomain = FaltaDomain(
     id = id,

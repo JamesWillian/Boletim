@@ -16,6 +16,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Lock
+import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -256,6 +257,15 @@ fun Pilula(
             },
         )
     }
+}
+
+/**
+ * "Agendada", com o relógio: a avaliação sem nota que ainda vai acontecer. A lista do detalhe, o
+ * formulário e a agenda mostram igual.
+ */
+@Composable
+fun PilulaAgendada(modifier: Modifier = Modifier) {
+    Pilula(texto = "Agendada", modifier = modifier, cor = MaterialTheme.colorScheme.primary, icone = Icons.Outlined.Schedule)
 }
 
 /** O tracejado das médias mínimas nos gráficos: traço e espaço. */

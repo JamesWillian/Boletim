@@ -2,6 +2,7 @@ package app.jammes.boletim.data.backup
 
 import app.jammes.boletim.data.local.entity.AlunoEntity
 import app.jammes.boletim.data.local.entity.AnoLetivoEntity
+import app.jammes.boletim.data.local.entity.AtividadeEntity
 import app.jammes.boletim.data.local.entity.AvaliacaoEntity
 import app.jammes.boletim.data.local.entity.DisciplinaEntity
 import app.jammes.boletim.data.local.entity.FaltaEntity
@@ -42,6 +43,7 @@ data class CopiaDoBanco(
     val regras: List<RegraAvaliacaoEntity>,
     val avaliacoes: List<AvaliacaoEntity>,
     val faltas: List<FaltaEntity>,
+    val atividades: List<AtividadeEntity>,
 )
 
 /** Um arquivo de backup lido e conferido: quando foi exportado e os dados dele. */
@@ -93,7 +95,8 @@ fun ArquivoDeBackup.resumo() = ResumoDoBackup(
 )
 
 internal const val MARCA_DO_APP = "app.jammes.boletim"
-internal const val VERSAO_DO_ARQUIVO = 2 // 2: a matéria ganhou a fonte
+// 2: a matéria ganhou a fonte; 3: a avaliação ganhou a descrição, e vieram as atividades da agenda
+internal const val VERSAO_DO_ARQUIVO = 3
 
 internal const val NAO_E_BACKUP = "Esse arquivo não é um backup do Boletim Escolar"
 internal const val VERSAO_MAIS_NOVA = "Esse backup é de uma versão mais nova do Boletim Escolar. Atualize o app para importar"
@@ -121,13 +124,15 @@ private fun CopiaDoBanco.conferir() {
     regras.idsUnicos { it.id }
     avaliacoes.idsUnicos { it.id }
     faltas.idsUnicos { it.id }
+    atividades.idsUnicos { it.id }
 
     val ligados = anosLetivos.all { it.alunoId in idsAlunos } &&
         periodos.all { it.anoLetivoId in idsAnos } &&
         disciplinas.all { it.materiaId in idsMaterias && it.anoLetivoId in idsAnos } &&
         regras.all { it.anoLetivoId in idsAnos && (it.disciplinaId == null || it.disciplinaId in idsDisciplinas) } &&
         avaliacoes.all { it.disciplinaId in idsDisciplinas && (it.periodoId == null || it.periodoId in idsPeriodos) } &&
-        faltas.all { it.disciplinaId in idsDisciplinas && it.periodoId in idsPeriodos }
+        faltas.all { it.disciplinaId in idsDisciplinas && it.periodoId in idsPeriodos } &&
+        atividades.all { it.disciplinaId in idsDisciplinas }
     if (!ligados) throw BackupInvalidoException(BACKUP_ALTERADO)
 
     // Todo ano aponta para um aluno do arquivo: com algum ano, há um aluno com ano letivo
@@ -157,6 +162,8 @@ internal data class BackupJson(
     val regras: List<RegraJson>,
     val avaliacoes: List<AvaliacaoJson>,
     val faltas: List<FaltaJson>,
+    // Os arquivos das versões 1 e 2 não têm: as atividades vieram com a agenda
+    val atividades: List<AtividadeJson> = emptyList(),
 )
 
 @Serializable
@@ -241,6 +248,8 @@ internal data class AvaliacaoJson(
     val tipo: String,
     val data: String?,
     val criadoEm: String,
+    // Os arquivos das versões 1 e 2 não têm: a avaliação fica sem descrição
+    val descricao: String? = null,
 )
 
 @Serializable
@@ -250,6 +259,17 @@ internal data class FaltaJson(
     val periodoId: Long,
     val data: String,
     val qtdAulas: Int,
+)
+
+@Serializable
+internal data class AtividadeJson(
+    val id: Long,
+    val disciplinaId: Long,
+    val nome: String,
+    val descricao: String?,
+    val data: String,
+    val concluida: Boolean,
+    val criadoEm: String,
 )
 
 // Do banco para o arquivo ---------------------------------------------------------------------
@@ -333,6 +353,7 @@ private fun CopiaDoBanco.paraJson(exportadoEm: Instant) = BackupJson(
             tipo = it.tipo,
             data = it.data?.toString(),
             criadoEm = it.criadoEm.toString(),
+            descricao = it.descricao,
         )
     },
     faltas = faltas.map {
@@ -342,6 +363,17 @@ private fun CopiaDoBanco.paraJson(exportadoEm: Instant) = BackupJson(
             periodoId = it.periodoId,
             data = it.data.toString(),
             qtdAulas = it.qtdAulas,
+        )
+    },
+    atividades = atividades.map {
+        AtividadeJson(
+            id = it.id,
+            disciplinaId = it.disciplinaId,
+            nome = it.nome,
+            descricao = it.descricao,
+            data = it.data.toString(),
+            concluida = it.concluida,
+            criadoEm = it.criadoEm.toString(),
         )
     },
 )
@@ -424,6 +456,7 @@ private fun BackupJson.paraCopia() = CopiaDoBanco(
             tipo = it.tipo,
             data = it.data?.let(LocalDate::parse),
             criadoEm = Instant.parse(it.criadoEm),
+            descricao = it.descricao,
         )
     },
     faltas = faltas.map {
@@ -433,6 +466,17 @@ private fun BackupJson.paraCopia() = CopiaDoBanco(
             periodoId = it.periodoId,
             data = LocalDate.parse(it.data),
             qtdAulas = it.qtdAulas,
+        )
+    },
+    atividades = atividades.map {
+        AtividadeEntity(
+            id = it.id,
+            disciplinaId = it.disciplinaId,
+            nome = it.nome,
+            descricao = it.descricao,
+            data = LocalDate.parse(it.data),
+            concluida = it.concluida,
+            criadoEm = Instant.parse(it.criadoEm),
         )
     },
 )

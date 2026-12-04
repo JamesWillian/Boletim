@@ -1,10 +1,17 @@
 package app.jammes.boletim.presentation.navigation
 
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.expandHorizontally
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
@@ -15,13 +22,15 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.DialogNavigator
 import androidx.navigation.compose.currentBackStackEntryAsState
@@ -32,8 +41,13 @@ import app.jammes.boletim.domain.model.Contexto
 import app.jammes.boletim.domain.model.DisciplinaDomain
 import app.jammes.boletim.domain.model.EstiloDasAbas
 import app.jammes.boletim.domain.model.PeriodoDomain
+import app.jammes.boletim.domain.model.VisaoDaAgenda
+import app.jammes.boletim.presentation.ui.agenda.SeletorDaVisao
 import app.jammes.boletim.presentation.ui.components.AbasDisciplinas
+import app.jammes.boletim.presentation.ui.components.BarraDeNavegacao
 import app.jammes.boletim.presentation.ui.components.IdentificacaoCard
+import app.jammes.boletim.presentation.ui.components.SeletorDePeriodo
+import app.jammes.boletim.presentation.ui.theme.Espacos
 import kotlinx.coroutines.flow.Flow
 
 /**
@@ -42,12 +56,15 @@ import kotlinx.coroutines.flow.Flow
  * ```
  * ┌─────────────────────────────────┐
  * │ IdentificacaoCard               │ ◄── some nos ajustes do ano, na edição da disciplina, nas configurações e nas notificações; o aluno abre o perfil, o sino as notificações
+ * │ (seletor da seção)              │ ◄── os períodos no Boletim, dia/semana/mês na agenda
  * ├────────────────────────────┬────┤
  * │                            │    │
- * │ AppNavHost                 │ ◄──── AbasDisciplinas, só nas telas
- * │ (a tela aberta no momento) │    │   do grafo Routes.Boletim
+ * │ AppNavHost                 │ ◄──── AbasDisciplinas: no Boletim abrem as disciplinas,
+ * │ (a tela aberta no momento) │    │   na agenda filtram a matéria
  * │                            │    │
- * └────────────────────────────┴────┘
+ * ├────────────────────────────┴────┤
+ * │ BarraDeNavegacao                │ ◄── Boletim · Agenda · Horários; sai nas telas que abrem por cima
+ * └─────────────────────────────────┘
  * ```
  *
  * Os dados chegam prontos do [AppRoot], e quais telas existem é o [AppNavHost] que define.
@@ -60,9 +77,11 @@ fun AppScaffold(
     disciplinas: List<DisciplinaDomain>,
     siglas: Map<Long, String>, // pelo id da disciplina, para as abas no estilo "Ícones + sigla"
     estiloDasAbas: EstiloDasAbas,
+    visaoDaAgenda: VisaoDaAgenda, // dia, semana ou mês: o seletor do topo na agenda
     temNotificacoesNovas: Boolean, // o ponto azul no sino
     irParaNotificacoes: Flow<Unit>, // o toque num aviso do celular
     onSelecionarPeriodo: (PeriodoDomain?) -> Unit, // null: o ano letivo inteiro
+    onEscolherVisaoDaAgenda: (VisaoDaAgenda) -> Unit,
     onTelaAberta: (String) -> Unit, // o nome da tela, para o registro de uso
     modifier: Modifier = Modifier,
     navController: NavHostController = rememberNavController(),
@@ -87,6 +106,11 @@ fun AppScaffold(
     } else {
         topo
     }
+    // A tela da seção que a moldura mostra. Numa tela que abre por cima (os ajustes do ano, a edição da
+    // disciplina), é a de baixo: enquanto a barra, as abas e o seletor saem, continuam os da seção, em
+    // vez de pular para outra coisa no meio da saída
+    val entradaDaSecao = if (entradaAtual?.secao != null) entradaAtual else navController.previousBackStackEntry
+    val secao = entradaDaSecao?.secao
 
     Scaffold(
         modifier = modifier,
@@ -104,14 +128,37 @@ fun AppScaffold(
                         aluno = aluno,
                         anosLetivos = anosLetivos,
                         temNotificacoesNovas = temNotificacoesNovas,
-                        onSelectPeriodo = onSelecionarPeriodo,
                         onAbrirNotificacoes = { navController.abrirNotificacoes() },
                         onAbrirAjustesAnoLetivo = { navController.abrirAjustesAnoLetivo() },
                         onAbrirPerfil = { navController.abrirPerfilDoAluno() },
+                        seletor = {
+                            SeletorDaSecao(
+                                secao = secao,
+                                contexto = contexto,
+                                anosLetivos = anosLetivos,
+                                visaoDaAgenda = visaoDaAgenda,
+                                onSelecionarPeriodo = onSelecionarPeriodo,
+                                onEscolherVisaoDaAgenda = onEscolherVisaoDaAgenda,
+                            )
+                        },
                     )
                 }
             }
-        }
+        },
+        bottomBar = {
+            // Desce e sobe como as abas saem e entram pela direita: nas telas que abrem por cima, sai
+            AnimatedVisibility(
+                visible = entradaAtual?.secao != null,
+                enter = slideInVertically { altura -> altura } + fadeIn(),
+                exit = slideOutVertically { altura -> altura } + fadeOut(),
+            ) {
+                BarraDeNavegacao(
+                    itens = ITENS_DA_BARRA,
+                    aberto = secao?.ordinal ?: 0,
+                    onTocar = { i -> navController.tocarNaSecao(Secao.entries[i], aberta = secao) },
+                )
+            }
+        },
     ) { paddingValues ->
         Row(
             modifier = Modifier
@@ -133,22 +180,81 @@ fun AppScaffold(
                 enter = slideInHorizontally { largura -> largura } + expandHorizontally(),
                 exit = slideOutHorizontally { largura -> largura } + shrinkHorizontally(),
             ) {
-                // Nos ajustes do ano e na edição da disciplina, que abrem por cima, a aba marcada
-                // continua a da tela de baixo: assim ela não pula para o Boletim Geral enquanto as abas saem
-                val entradaDasAbas = if (entradaAtual?.mostraAbasDisciplinas == true) {
-                    entradaAtual
-                } else {
-                    navController.previousBackStackEntry
-                }
-                AbasDisciplinas(
+                AbasDaSecao(
+                    entrada = entradaDaSecao,
                     disciplinas = disciplinas,
-                    disciplinaAbertaId = entradaDasAbas?.disciplinaAbertaId,
+                    siglas = siglas,
+                    estilo = estiloDasAbas,
                     onAbrirBoletimGeral = { navController.abrirBoletimGeral() },
                     onAbrirDisciplina = { id -> navController.abrirDisciplina(id) },
-                    estilo = estiloDasAbas,
-                    siglas = siglas,
                 )
             }
         }
+    }
+}
+
+private val ITENS_DA_BARRA = Secao.entries.map { it.item }
+
+/**
+ * O seletor embaixo do aluno, o da seção aberta: os períodos no Boletim, dia, semana ou mês na
+ * agenda, nada nos horários. Trocando de seção, um dá lugar ao outro sem pular a altura do topo.
+ */
+@Composable
+private fun SeletorDaSecao(
+    secao: Secao?,
+    contexto: Contexto,
+    anosLetivos: List<AnoLetivoDomain>,
+    visaoDaAgenda: VisaoDaAgenda,
+    onSelecionarPeriodo: (PeriodoDomain?) -> Unit,
+    onEscolherVisaoDaAgenda: (VisaoDaAgenda) -> Unit,
+) {
+    AnimatedContent(
+        targetState = secao,
+        transitionSpec = { fadeIn() togetherWith fadeOut() using SizeTransform(clip = false) },
+        label = "seletorDaSecao",
+    ) { aberta ->
+        val margem = Modifier.padding(horizontal = Espacos.l)
+        when (aberta) {
+            Secao.BOLETIM -> SeletorDePeriodo(contexto, anosLetivos, onSelecionarPeriodo, margem)
+            Secao.AGENDA -> SeletorDaVisao(visaoDaAgenda, onEscolherVisaoDaAgenda, margem)
+            Secao.HORARIOS, null -> Unit
+        }
+    }
+}
+
+/**
+ * As abas das disciplinas, ligadas à seção da [entrada]. No Boletim, abrem a disciplina; na agenda,
+ * filtram as avaliações e as atividades pela matéria, e a primeira aba é a de todas.
+ */
+@Composable
+private fun AbasDaSecao(
+    entrada: NavBackStackEntry?,
+    disciplinas: List<DisciplinaDomain>,
+    siglas: Map<Long, String>,
+    estilo: EstiloDasAbas,
+    onAbrirBoletimGeral: () -> Unit,
+    onAbrirDisciplina: (Long) -> Unit,
+) {
+    if (entrada?.secao == Secao.AGENDA) {
+        val filtro by remember(entrada) { entrada.filtroDaAgenda }.collectAsStateWithLifecycle()
+        AbasDisciplinas(
+            disciplinas = disciplinas,
+            disciplinaAbertaId = filtro,
+            onAbrirBoletimGeral = { entrada.filtrarAgenda(null) },
+            onAbrirDisciplina = { id -> entrada.filtrarAgenda(id) },
+            estilo = estilo,
+            siglas = siglas,
+            nomeDoGeral = "Todas as matérias",
+            siglaDoGeral = "Todas",
+        )
+    } else {
+        AbasDisciplinas(
+            disciplinas = disciplinas,
+            disciplinaAbertaId = entrada?.disciplinaAbertaId,
+            onAbrirBoletimGeral = onAbrirBoletimGeral,
+            onAbrirDisciplina = onAbrirDisciplina,
+            estilo = estilo,
+            siglas = siglas,
+        )
     }
 }

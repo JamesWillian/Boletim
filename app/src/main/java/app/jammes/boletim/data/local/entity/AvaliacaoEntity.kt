@@ -40,5 +40,6 @@ data class AvaliacaoEntity(
     @ColumnInfo(name = "peso") val peso: Double,
     @ColumnInfo(name = "tipo") val tipo: String = "NORMAL",
     @ColumnInfo(name = "data") val data: LocalDate?,
-    @ColumnInfo(name = "created_at") val criadoEm: Instant
+    @ColumnInfo(name = "created_at") val criadoEm: Instant,
+    @ColumnInfo(name = "descricao") val descricao: String? = null // os assuntos da prova; opcional
 )

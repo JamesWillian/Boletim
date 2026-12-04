@@ -6,6 +6,7 @@ import app.jammes.boletim.domain.model.Configuracoes
 import app.jammes.boletim.domain.model.DisposicaoDoBoletim
 import app.jammes.boletim.domain.model.EstiloDasAbas
 import app.jammes.boletim.domain.model.Tema
+import app.jammes.boletim.domain.model.VisaoDaAgenda
 import app.jammes.boletim.domain.model.comHorario
 import app.jammes.boletim.domain.model.semHorario
 import app.jammes.boletim.domain.repository.ConfiguracoesRepository
@@ -63,6 +64,11 @@ class ConfiguracoesViewModel @Inject constructor(
     /** A troca entre duas colunas e uma, que fica em cima dos cards do Boletim Geral. */
     fun escolherDisposicaoDoBoletim(disposicao: DisposicaoDoBoletim) {
         viewModelScope.launch { repo.salvarDisposicaoDoBoletim(disposicao) }
+    }
+
+    /** Dia, semana ou mês, no topo da agenda: ela abre na última escolhida. */
+    fun escolherVisaoDaAgenda(visao: VisaoDaAgenda) {
+        viewModelScope.launch { repo.salvarVisaoDaAgenda(visao) }
     }
 
     /** A chave do backup e restauração; o BoletimBackupAgent lê ela na hora do backup. */

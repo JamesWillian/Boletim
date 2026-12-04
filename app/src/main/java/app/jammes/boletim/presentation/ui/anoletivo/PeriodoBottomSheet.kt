@@ -25,8 +25,8 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import app.jammes.boletim.domain.model.TipoPeriodo
-import app.jammes.boletim.presentation.ui.disciplina.millisUtcParaData
-import app.jammes.boletim.presentation.ui.disciplina.paraMillisUtc
+import app.jammes.boletim.presentation.ui.components.millisUtcParaData
+import app.jammes.boletim.presentation.ui.components.paraMillisUtc
 import app.jammes.boletim.presentation.ui.theme.Espacos
 import kotlinx.coroutines.launch
 import java.time.LocalDate

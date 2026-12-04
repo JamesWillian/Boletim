@@ -15,7 +15,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.outlined.CalendarMonth
+import androidx.compose.material.icons.outlined.EditCalendar
 import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
@@ -38,10 +38,10 @@ import app.jammes.boletim.domain.model.PeriodoDomain
 import app.jammes.boletim.presentation.ui.theme.Espacos
 
 /**
- * Topo do app: aluno, ano letivo, o sino das notificações, o botão dos ajustes do ano e o seletor de
- * período. Tocar no aluno chama [onAbrirPerfil], onde dá para trocar de aluno e de ano. Com
+ * Topo do app: aluno, ano letivo, o sino das notificações, o botão dos ajustes do ano e, embaixo, o
+ * [seletor] da seção aberta: os períodos no Boletim ([SeletorDePeriodo]), dia, semana ou mês na agenda.
+ * Tocar no aluno chama [onAbrirPerfil], onde dá para trocar de aluno e de ano. Com
  * [temNotificacoesNovas], o sino ganha um ponto azul.
- * A opção "Ano letivo" chama [onSelectPeriodo] com null: o boletim passa a ser o do ano inteiro.
  */
 @Composable
 fun IdentificacaoCard(
@@ -50,13 +50,12 @@ fun IdentificacaoCard(
     aluno: AlunoDomain?,
     anosLetivos: List<AnoLetivoDomain> = emptyList(),
     temNotificacoesNovas: Boolean = false,
-    onSelectPeriodo: (PeriodoDomain?) -> Unit = {},
     onAbrirNotificacoes: () -> Unit = {},
     onAbrirAjustesAnoLetivo: () -> Unit = {},
     onAbrirPerfil: () -> Unit = {},
+    seletor: @Composable () -> Unit = {},
 ) {
     val ano = anosLetivos.find { ano -> ano.id == contexto.anoLetivoId }
-    val periodos = ano?.periodo.orEmpty()
 
     Surface(modifier = modifier.fillMaxWidth()) {
         Column(modifier = Modifier.fillMaxWidth().padding(bottom = Espacos.m)) {
@@ -117,31 +116,47 @@ fun IdentificacaoCard(
                         )
                     }
                 }
+                // O calendário com o lápis: o da agenda, sem o lápis, fica na barra de baixo
                 IconButton(onClick = onAbrirAjustesAnoLetivo) {
                     Icon(
-                        Icons.Outlined.CalendarMonth,
+                        Icons.Outlined.EditCalendar,
                         contentDescription = "Ajustes do ano letivo",
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
             }
-            if (ano != null && periodos.isNotEmpty()) {
-                val opcoes = listOf(OpcaoDoSeletor(completo = "Ano letivo", curto = "Ano")) +
-                    periodos.map { opcaoDoPeriodo(it.periodo, ano.tipoPeriodo) }
-                SeletorEmPilula(
-                    opcoes = opcoes,
-                    // -1 quando o período salvo não existe mais: nenhuma opção fica marcada
-                    selecionada = if (contexto.periodoId == null) {
-                        0
-                    } else {
-                        periodos.indexOfFirst { it.id == contexto.periodoId }.let { if (it < 0) -1 else it + 1 }
-                    },
-                    onSelecionar = { i -> onSelectPeriodo(if (i == 0) null else periodos[i - 1]) },
-                    modifier = Modifier.padding(horizontal = Espacos.l),
-                )
-            }
+            seletor()
         }
     }
+}
+
+/**
+ * Os períodos do ano aberto, com "Ano letivo" na frente: o seletor do topo no Boletim. A opção "Ano
+ * letivo" chama [onSelectPeriodo] com null: o boletim passa a ser o do ano inteiro. Sem períodos, não
+ * aparece.
+ */
+@Composable
+fun SeletorDePeriodo(
+    contexto: Contexto,
+    anosLetivos: List<AnoLetivoDomain>,
+    onSelectPeriodo: (PeriodoDomain?) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val ano = anosLetivos.find { ano -> ano.id == contexto.anoLetivoId } ?: return
+    val periodos = ano.periodo.takeIf { it.isNotEmpty() } ?: return
+    val opcoes = listOf(OpcaoDoSeletor(completo = "Ano letivo", curto = "Ano")) +
+        periodos.map { opcaoDoPeriodo(it.periodo, ano.tipoPeriodo) }
+    SeletorEmPilula(
+        opcoes = opcoes,
+        // -1 quando o período salvo não existe mais: nenhuma opção fica marcada
+        selecionada = if (contexto.periodoId == null) {
+            0
+        } else {
+            periodos.indexOfFirst { it.id == contexto.periodoId }.let { if (it < 0) -1 else it + 1 }
+        },
+        onSelecionar = { i -> onSelectPeriodo(if (i == 0) null else periodos[i - 1]) },
+        modifier = modifier,
+    )
 }
 
 /**
