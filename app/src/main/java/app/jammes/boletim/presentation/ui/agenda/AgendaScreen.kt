@@ -32,6 +32,7 @@ import androidx.lifecycle.ViewModelStoreOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.jammes.boletim.domain.model.Agenda
 import app.jammes.boletim.domain.model.Configuracoes
+import app.jammes.boletim.domain.model.GradeHoraria
 import app.jammes.boletim.domain.model.ItemDaAgenda
 import app.jammes.boletim.domain.model.VisaoDaAgenda
 import app.jammes.boletim.domain.model.daDisciplina
@@ -142,6 +143,7 @@ fun AgendaScreen(
                 FolhaAberta(
                     folha = folha,
                     agenda = agenda,
+                    grade = s.grade,
                     dia = dia,
                     filtro = filtro,
                     onFechar = { folha = null },
@@ -210,6 +212,7 @@ private sealed interface FolhaDaAgenda : Serializable {
 private fun FolhaAberta(
     folha: FolhaDaAgenda?,
     agenda: Agenda,
+    grade: GradeHoraria,
     dia: LocalDate,
     filtro: Long?,
     onFechar: () -> Unit,
@@ -236,6 +239,7 @@ private fun FolhaAberta(
                     onGravou()
                     viewModel.salvar(atividade)
                 },
+                grade = grade,
             )
         }
 

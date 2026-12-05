@@ -105,6 +105,7 @@ import app.jammes.boletim.presentation.ui.anoletivo.LinhaQueAbre
 import app.jammes.boletim.presentation.ui.anoletivo.SetaDeAbrir
 import app.jammes.boletim.presentation.ui.anoletivo.nomeDoPeriodo
 import app.jammes.boletim.presentation.ui.boletim.corDoStatus
+import app.jammes.boletim.presentation.ui.components.AtalhoDaData
 import app.jammes.boletim.presentation.ui.components.AcaoDeGravar
 import app.jammes.boletim.presentation.ui.components.AcompanharAoAbrir
 import app.jammes.boletim.presentation.ui.components.DivisoriaDoCabecalho
@@ -214,6 +215,7 @@ internal fun ColumnScope.FormularioDaAvaliacao(
     onExcluir: () -> Unit,
     titulo: String = if (avaliacao.id == 0L) "Nova avaliação" else "Editar avaliação",
     topo: @Composable ColumnScope.() -> Unit = {},
+    atalhoDaData: AtalhoDaData? = null,
 ) {
     val nova = avaliacao.id == 0L
     val scope = rememberCoroutineScope()
@@ -397,6 +399,7 @@ internal fun ColumnScope.FormularioDaAvaliacao(
                 },
                 aviso = if (tentouGravar && formulario.data == null) "A avaliação precisa de uma data" else null,
                 avisoDoCalendario = if (formulario.agendada) null else "Com nota lançada, a data vai até hoje.",
+                atalho = atalhoDaData,
             )
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
             LinhaDaDescricao(

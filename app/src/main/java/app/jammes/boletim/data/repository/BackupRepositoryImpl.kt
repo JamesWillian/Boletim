@@ -96,10 +96,14 @@ class BackupRepositoryImpl @Inject constructor(
         avaliacoes = dao.avaliacoes(),
         faltas = dao.faltas(),
         atividades = dao.atividades(),
+        horarios = dao.horarios(),
+        aulas = dao.aulas(),
     )
 
     // Dos filhos para os pais, como o BackupDao pede
     private suspend fun apagarTudo() {
+        dao.apagarAulas()
+        dao.apagarHorarios()
         dao.apagarAtividades()
         dao.apagarFaltas()
         dao.apagarAvaliacoes()
@@ -122,6 +126,8 @@ class BackupRepositoryImpl @Inject constructor(
         dao.inserirAvaliacoes(copia.avaliacoes)
         dao.inserirFaltas(copia.faltas)
         dao.inserirAtividades(copia.atividades)
+        dao.inserirHorarios(copia.horarios)
+        dao.inserirAulas(copia.aulas)
     }
 
     /**

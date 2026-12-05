@@ -80,6 +80,10 @@ class ProtecaoPorSenhaTest {
         assertEquals(BACKUP_CURTO, abrirComSenha(ARQUIVO_SALVO_NA_VERSAO_2, "boletim2026"))
     }
 
+    @Test fun `um arquivo salvo pela versao 3 continua abrindo`() {
+        assertEquals(BACKUP_CURTO, abrirComSenha(ARQUIVO_SALVO_NA_VERSAO_3, "boletim2026"))
+    }
+
     // A chave da senha ----------------------------------------------------------------------
 
     @Test fun `a chave e a do PBKDF2 com HMAC-SHA256 dos exemplos da RFC 7914`() {
@@ -233,6 +237,20 @@ class ProtecaoPorSenhaTest {
         const val BACKUP_CURTO = """{"app": "app.jammes.boletim", "versao": 1}"""
 
         val ARQUIVO_SALVO = """
+            {
+                "app": "app.jammes.boletim",
+                "versao": 4,
+                "protecao": {
+                    "algoritmo": "PBKDF2WithHmacSHA256/AES-256-GCM",
+                    "iteracoes": 1000,
+                    "sal": "AAECAwQFBgcICQoLDA0ODw==",
+                    "iv": "AAECAwQFBgcICQoL"
+                },
+                "dados": "7AL0gDsEDndPogCEROgNguO4OozLR4+va0kXvH4SerW0+ueBgJ04YujfH8riQQqPuwRpWt0F1BXyTA=="
+            }
+        """.trimIndent()
+
+        val ARQUIVO_SALVO_NA_VERSAO_3 = """
             {
                 "app": "app.jammes.boletim",
                 "versao": 3,

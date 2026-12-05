@@ -74,6 +74,8 @@ import app.jammes.boletim.domain.model.RegraAvaliacaoDomain
 import app.jammes.boletim.domain.model.Substituta
 import app.jammes.boletim.domain.model.TipoAvaliacao
 import app.jammes.boletim.domain.model.TipoMedia
+import app.jammes.boletim.domain.model.aulasEm
+import app.jammes.boletim.domain.model.aulasPorSemana
 import app.jammes.boletim.domain.model.lancouAFinal
 import app.jammes.boletim.presentation.ui.anoletivo.nomeDoPeriodo
 import app.jammes.boletim.presentation.ui.boletim.LinhaDaOutraMedia
@@ -108,6 +110,7 @@ fun DisciplinaDetailScreen(
 ) {
 
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val grade by viewModel.grade.collectAsStateWithLifecycle()
 
     // A lista aberta embaixo do resumo. Sobrevive a girar a tela, como o formulário. Um aviso de faltas
     // abre a tela já na aba delas
@@ -295,7 +298,7 @@ fun DisciplinaDetailScreen(
 
                 val faltaAberta = when (faltaAbertaId) {
                     null -> null
-                    NOVA -> remember { viewModel.novaFalta(detalhe) }
+                    NOVA -> remember { viewModel.novaFalta(detalhe, grade) }
                     else -> detalhe.diasDeFalta.find { it.id == faltaAbertaId }
                 }
                 if (faltaAberta != null) {
@@ -305,6 +308,11 @@ fun DisciplinaDetailScreen(
                         periodos = detalhe.periodosNoFiltro,
                         tipoPeriodo = detalhe.tipoPeriodo,
                         faltasLancadas = detalhe.diasDeFalta,
+                        // Com a disciplina na grade, o formulário sabe quantas aulas ela tem em cada dia
+                        aulasPelaGrade = remember(grade, detalhe.disciplina, detalhe.periodos) {
+                            if (grade.aulasPorSemana(detalhe.disciplina.id) == 0) null
+                            else { data -> grade.aulasEm(detalhe.disciplina, data, detalhe.periodos) }
+                        },
                         onDismiss = { faltaAbertaId = null },
                         onSalvar = { falta ->
                             haptico.performHapticFeedback(HapticFeedbackType.Confirm)

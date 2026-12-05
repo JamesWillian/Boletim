@@ -10,6 +10,7 @@ import app.jammes.boletim.data.repository.ContextoRepositoryImpl
 import app.jammes.boletim.data.repository.DicasRepositoryImpl
 import app.jammes.boletim.data.repository.DisciplinaRepositoryImpl
 import app.jammes.boletim.data.repository.FaltaRepositoryImpl
+import app.jammes.boletim.data.repository.HorarioRepositoryImpl
 import app.jammes.boletim.data.repository.MateriaRepositoryImpl
 import app.jammes.boletim.data.repository.NotificacaoRepositoryImpl
 import app.jammes.boletim.data.repository.RegraAvaliacaoRepositoryImpl
@@ -24,6 +25,7 @@ import app.jammes.boletim.domain.repository.ContextoRepository
 import app.jammes.boletim.domain.repository.DicasRepository
 import app.jammes.boletim.domain.repository.DisciplinaRepository
 import app.jammes.boletim.domain.repository.FaltaRepository
+import app.jammes.boletim.domain.repository.HorarioRepository
 import app.jammes.boletim.domain.repository.MateriaRepository
 import app.jammes.boletim.domain.repository.NotificacaoRepository
 import app.jammes.boletim.domain.repository.RegraAvaliacaoRepository
@@ -93,4 +95,8 @@ abstract class RepositoryModule {
     @Binds
     @Singleton
     abstract fun bindAtividadeRepository(impl: AtividadeRepositoryImpl): AtividadeRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindHorarioRepository(impl: HorarioRepositoryImpl): HorarioRepository
 }

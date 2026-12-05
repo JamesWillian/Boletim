@@ -7,21 +7,28 @@ import androidx.navigation.toRoute
 import app.jammes.boletim.domain.model.AvaliacaoDomain
 import app.jammes.boletim.domain.model.DisciplinaDetalhe
 import app.jammes.boletim.domain.model.FaltaDomain
+import app.jammes.boletim.domain.model.GradeHoraria
 import app.jammes.boletim.domain.model.TipoAvaliacao
+import app.jammes.boletim.domain.model.aulasEm
+import app.jammes.boletim.domain.model.diaDaFalta
 import app.jammes.boletim.domain.model.intervalo
 import app.jammes.boletim.domain.model.periodoDe
 import app.jammes.boletim.domain.repository.AvaliacaoRepository
 import app.jammes.boletim.domain.repository.ContextoRepository
 import app.jammes.boletim.domain.repository.DisciplinaRepository
 import app.jammes.boletim.domain.repository.FaltaRepository
+import app.jammes.boletim.domain.repository.HorarioRepository
 import app.jammes.boletim.domain.usecase.ObterDisciplinaDetalhe
 import app.jammes.boletim.domain.usecase.PedirAvaliacaoNaLoja
 import app.jammes.boletim.presentation.navigation.Routes
 import dagger.hilt.android.lifecycle.HiltViewModel
 import jakarta.inject.Inject
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -42,6 +49,7 @@ class DisciplinaViewModel @Inject constructor(
     private val avaliacaoRepo: AvaliacaoRepository,
     private val faltaRepo: FaltaRepository,
     private val disciplinaRepo: DisciplinaRepository,
+    horarioRepo: HorarioRepository,
     pedirAvaliacaoNaLoja: PedirAvaliacaoNaLoja,
 ): ViewModel() {
 
@@ -69,6 +77,18 @@ class DisciplinaViewModel @Inject constructor(
                 started = SharingStarted.WhileSubscribed(5_000),
                 initialValue = DisciplinaUiState.Carregando
             )
+
+    /**
+     * A grade de horários do ano da disciplina: a falta nova começa no dia e na quantidade das aulas
+     * dela. Sem grade, vazia, e a falta começa como sempre: uma, hoje.
+     */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val grade: StateFlow<GradeHoraria> = state
+        .map { (it as? DisciplinaUiState.Sucesso)?.detalhe?.disciplina?.anoLetivoId }
+        .filterNotNull()
+        .distinctUntilChanged()
+        .flatMapLatest(horarioRepo::observeGrade)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), GradeHoraria())
 
     /**
      * Ponto de partida do formulário: valendo 10, com peso 1 e a data de hoje. Se hoje cai fora
@@ -116,19 +136,27 @@ class DisciplinaViewModel @Inject constructor(
     }
 
     /**
-     * Ponto de partida do formulário de falta: uma falta, hoje. Se hoje cai fora dos períodos da
-     * tela (outro período, ou o ano já acabou), começa no dia mais perto dentro deles. O período
-     * sai da data. null quando a tela não tem período onde a falta possa contar.
+     * Ponto de partida do formulário de falta: hoje, com as aulas que a [grade] dá nele (uma, sem
+     * grade). Se hoje cai fora dos períodos da tela (outro período, ou o ano já acabou), começa no dia
+     * mais perto dentro deles. Num dia sem aula da disciplina, volta para a última que ela teve (no
+     * sábado, a de sexta). O período sai da data. null quando a tela não tem período onde a falta
+     * possa contar.
      */
-    fun novaFalta(detalhe: DisciplinaDetalhe): FaltaDomain? {
+    fun novaFalta(detalhe: DisciplinaDetalhe, grade: GradeHoraria): FaltaDomain? {
         val periodos = detalhe.periodosNoFiltro
-        val dia = LocalDate.now().coerceIn(periodos.intervalo() ?: return null)
+        val intervalo = periodos.intervalo() ?: return null
+        val dia = grade.diaDaFalta(
+            disciplina = detalhe.disciplina,
+            dia = LocalDate.now().coerceIn(intervalo),
+            periodos = detalhe.periodos,
+            desde = intervalo.start,
+        )
         val periodo = periodos.periodoDe(dia) ?: return null
         return FaltaDomain(
             disciplinaId = disciplinaId,
             periodoId = periodo.id,
             data = dia,
-            qtdAulas = 1,
+            qtdAulas = grade.aulasEm(detalhe.disciplina, dia, detalhe.periodos).coerceAtLeast(1),
         )
     }
 

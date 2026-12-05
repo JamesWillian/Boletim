@@ -37,6 +37,7 @@ import app.jammes.boletim.presentation.ui.components.LocalEscopoCompartilhado
 import app.jammes.boletim.presentation.ui.components.LocalEscopoDaTela
 import app.jammes.boletim.presentation.ui.disciplina.DisciplinaDetailScreen
 import app.jammes.boletim.presentation.ui.disciplina.EditarDisciplinaScreen
+import app.jammes.boletim.presentation.ui.horarios.EditarHorarioScreen
 import app.jammes.boletim.presentation.ui.horarios.HorariosScreen
 import app.jammes.boletim.presentation.ui.materia.MateriaScreen
 import app.jammes.boletim.presentation.ui.notificacoes.ConfiguracoesDasNotificacoesScreen
@@ -94,8 +95,23 @@ fun AppNavHost(
                     val filtro by entrada.filtroDaAgenda.collectAsStateWithLifecycle()
                     AgendaScreen(filtro = filtro, onFiltrar = entrada::filtrarAgenda)
                 }
-                composable<Routes.Horarios> {
-                    HorariosScreen()
+                composable<Routes.Horarios> { entrada ->
+                    val filtro by entrada.filtroDosHorarios.collectAsStateWithLifecycle()
+                    HorariosScreen(
+                        filtro = filtro,
+                        onEditar = { pincel, montar -> navController.abrirEdicaoDosHorarios(pincel, montar) },
+                        onAbrirDisciplina = { id ->
+                            navController.abrirSecao(Secao.BOLETIM)
+                            navController.abrirDisciplina(id)
+                        },
+                    )
+                }
+                // A edição da grade sobe por cima, como os ajustes; as abas dela são as da própria tela
+                composable<Routes.EditarHorario>(
+                    enterTransition = { subindo },
+                    popExitTransition = { descendo },
+                ) {
+                    EditarHorarioScreen(onVoltar = { navController.fecharEdicaoDosHorarios() })
                 }
 
                 // Sem as abas
@@ -257,6 +273,21 @@ fun NavController.fecharEdicaoDaDisciplina() {
     popBackStack<Routes.EditarDisciplina>(inclusive = true)
 }
 
+/**
+ * Abre a edição da grade de horários por cima deles, com a matéria do [pincel] já escolhida; com
+ * [montar], já na folha dos horários do turno. Tocar de novo no Editar não empilha outra.
+ */
+fun NavController.abrirEdicaoDosHorarios(pincel: Long?, montar: Boolean) {
+    navigate(Routes.EditarHorario(pincel, montar)) {
+        launchSingleTop = true
+    }
+}
+
+/** Fecha a edição da grade. Como nos ajustes do ano, só tira ela da pilha, mesmo se for chamado duas vezes. */
+fun NavController.fecharEdicaoDosHorarios() {
+    popBackStack<Routes.EditarHorario>(inclusive = true)
+}
+
 /** Abre o perfil do aluno por cima da tela atual; tocar de novo na identificação não empilha outro. */
 fun NavController.abrirPerfilDoAluno() {
     navigate(Routes.Aluno) {
@@ -402,6 +433,7 @@ fun NavController.abrirDisciplina(disciplinaId: Long) {
 val NavBackStackEntry.mostraIdentificacao: Boolean
     get() = !destination.hasRoute<Routes.AnoLetivo>() &&
         !destination.hasRoute<Routes.EditarDisciplina>() &&
+        !destination.hasRoute<Routes.EditarHorario>() &&
         !destination.hasRoute<Routes.NovoAluno>() &&
         !destination.hasRoute<Routes.NovoAnoLetivo>() &&
         !destination.hasRoute<Routes.Materia>() &&
@@ -410,9 +442,12 @@ val NavBackStackEntry.mostraIdentificacao: Boolean
         !destination.hasRoute<Routes.Notificacoes>() &&
         !destination.hasRoute<Routes.ConfiguracoesDasNotificacoes>()
 
-/** As abas aparecem nas telas do Boletim, onde abrem as disciplinas, e na agenda, onde filtram. */
+/**
+ * As abas aparecem nas telas do Boletim, onde abrem as disciplinas, e na agenda e nos horários, onde
+ * filtram. A edição da grade tem as próprias, de paleta do pincel.
+ */
 val NavBackStackEntry.mostraAbasDisciplinas: Boolean
-    get() = secao == Secao.BOLETIM || secao == Secao.AGENDA
+    get() = secao != null
 
 /**
  * A disciplina que a agenda mostra: a da aba aberta; null, todas. Fica guardada na própria entrada da
@@ -426,6 +461,16 @@ fun NavBackStackEntry.filtrarAgenda(disciplinaId: Long?) {
 }
 
 private const val FILTRO_DA_AGENDA = "filtroDaAgenda"
+
+/** A disciplina que os horários mostram: a da aba aberta; null, todas. Fica na entrada, como o da agenda. */
+val NavBackStackEntry.filtroDosHorarios: StateFlow<Long?>
+    get() = savedStateHandle.getStateFlow(FILTRO_DOS_HORARIOS, null)
+
+fun NavBackStackEntry.filtrarHorarios(disciplinaId: Long?) {
+    savedStateHandle[FILTRO_DOS_HORARIOS] = disciplinaId
+}
+
+private const val FILTRO_DOS_HORARIOS = "filtroDosHorarios"
 
 /** Disciplina aberta no centro; null em qualquer outra tela, inclusive no Boletim Geral. */
 val NavBackStackEntry.disciplinaAbertaId: Long?

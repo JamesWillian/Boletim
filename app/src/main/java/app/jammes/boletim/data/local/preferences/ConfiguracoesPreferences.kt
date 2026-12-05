@@ -12,6 +12,7 @@ import androidx.datastore.preferences.preferencesDataStoreFile
 import app.jammes.boletim.domain.model.Configuracoes
 import app.jammes.boletim.domain.model.DisposicaoDoBoletim
 import app.jammes.boletim.domain.model.VisaoDaAgenda
+import app.jammes.boletim.domain.model.VisaoDosHorarios
 import app.jammes.boletim.domain.model.EstiloDasAbas
 import app.jammes.boletim.domain.model.HORARIOS_PADRAO
 import app.jammes.boletim.domain.model.Tema
@@ -47,6 +48,7 @@ class ConfiguracoesPreferences @Inject constructor(
         val ESTILO_DAS_ABAS = stringPreferencesKey("estilo_das_abas")
         val DISPOSICAO_DO_BOLETIM = stringPreferencesKey("disposicao_do_boletim")
         val VISAO_DA_AGENDA = stringPreferencesKey("visao_da_agenda")
+        val VISAO_DOS_HORARIOS = stringPreferencesKey("visao_dos_horarios")
         val BACKUP_AUTOMATICO = booleanPreferencesKey("backup_automatico")
         val NOTIFICACOES_ATIVAS = booleanPreferencesKey("notificacoes_ativas")
         val HORARIOS_DAS_NOTIFICACOES = stringSetPreferencesKey("horarios_das_notificacoes") // "19:00"
@@ -88,6 +90,10 @@ class ConfiguracoesPreferences @Inject constructor(
         context.dataStore.edit { it[Keys.VISAO_DA_AGENDA] = visao.name }
     }
 
+    suspend fun salvarVisaoDosHorarios(visao: VisaoDosHorarios) {
+        context.dataStore.edit { it[Keys.VISAO_DOS_HORARIOS] = visao.name }
+    }
+
     suspend fun salvarBackupAutomatico(ligado: Boolean) {
         context.dataStore.edit { it[Keys.BACKUP_AUTOMATICO] = ligado }
     }
@@ -114,6 +120,8 @@ class ConfiguracoesPreferences @Inject constructor(
                 ?: padrao.disposicaoDoBoletim,
             visaoDaAgenda = VisaoDaAgenda.entries.find { it.name == this[Keys.VISAO_DA_AGENDA] }
                 ?: padrao.visaoDaAgenda,
+            visaoDosHorarios = VisaoDosHorarios.entries.find { it.name == this[Keys.VISAO_DOS_HORARIOS] }
+                ?: padrao.visaoDosHorarios,
             backupAutomatico = this[Keys.BACKUP_AUTOMATICO] ?: padrao.backupAutomatico,
             notificacoesAtivas = this[Keys.NOTIFICACOES_ATIVAS] ?: padrao.notificacoesAtivas,
             horariosDasNotificacoes = lerHorarios(this[Keys.HORARIOS_DAS_NOTIFICACOES]),

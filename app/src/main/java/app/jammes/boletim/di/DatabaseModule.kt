@@ -11,6 +11,7 @@ import app.jammes.boletim.data.local.dao.AvaliacaoDao
 import app.jammes.boletim.data.local.dao.BackupDao
 import app.jammes.boletim.data.local.dao.DisciplinaDao
 import app.jammes.boletim.data.local.dao.FaltaDao
+import app.jammes.boletim.data.local.dao.HorarioDao
 import app.jammes.boletim.data.local.dao.MateriaDao
 import app.jammes.boletim.data.local.dao.NotificacaoDao
 import app.jammes.boletim.data.local.dao.PeriodoDao
@@ -70,4 +71,7 @@ object DatabaseModule {
 
     @Provides
     fun provideAtividadeDao(db: AppDatabase): AtividadeDao = db.atividadeDao()
+
+    @Provides
+    fun provideHorarioDao(db: AppDatabase): HorarioDao = db.horarioDao()
 }

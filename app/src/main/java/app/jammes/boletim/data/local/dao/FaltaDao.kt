@@ -23,4 +23,15 @@ interface FaltaDao {
 
     @Query("SELECT * FROM falta WHERE disciplina_id = :disciplinaId ORDER BY data, id")
     fun observarPorDisciplina(disciplinaId: Long): Flow<List<FaltaEntity>>
+
+    // As do ano inteiro, de todas as disciplinas: os horários contam a presença e lançam a falta de um dia
+    @Query(
+        """
+        SELECT f.* FROM falta f
+        INNER JOIN disciplina d ON d.id = f.disciplina_id
+        WHERE d.ano_letivo_id = :anoLetivoId
+        ORDER BY f.data, f.id
+        """
+    )
+    fun observarPorAnoLetivo(anoLetivoId: Long): Flow<List<FaltaEntity>>
 }

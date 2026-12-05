@@ -30,11 +30,14 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material3.Button
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -45,6 +48,7 @@ import androidx.compose.material3.SheetState
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -275,11 +279,16 @@ internal fun Rotulo(texto: String, modifier: Modifier = Modifier) {
     )
 }
 
+/** Um dia que a linha da data oferece num toque, embaixo dela: no agendar, a próxima aula da matéria. */
+@Immutable
+data class AtalhoDaData(val rotulo: String, val data: LocalDate)
+
 /**
  * A data numa linha que abre o calendário ali mesmo, embaixo dela: um toque no dia já escolhe. Só os
  * [dias] que cabem ficam ativos. [resumo] é como a data aparece na linha ("Amanhã · qui, 3 dez");
  * [aviso], o erro dela (sem data, depois de tentar gravar); [avisoDoCalendario], um limite que não é
- * óbvio, em cima do calendário.
+ * óbvio, em cima do calendário. O [atalho], quando o dia dele cabe, fica num chip embaixo da linha,
+ * marcado enquanto é a data escolhida.
  */
 @Composable
 internal fun ColumnScope.LinhaDaData(
@@ -292,6 +301,7 @@ internal fun ColumnScope.LinhaDaData(
     onEscolher: (LocalDate) -> Unit,
     aviso: String? = null,
     avisoDoCalendario: String? = null,
+    atalho: AtalhoDaData? = null,
 ) {
     LinhaQueAbre(
         titulo = "Data",
@@ -301,10 +311,30 @@ internal fun ColumnScope.LinhaDaData(
         aviso = aviso,
         fim = { SetaDeAbrir(aberta = aberta) },
     ) { SeloDoIcone(Icons.Outlined.CalendarMonth) }
+    if (atalho != null && atalho.data in dias) {
+        val escolhido = data == atalho.data
+        FilterChip(
+            selected = escolhido,
+            onClick = { onEscolher(atalho.data) },
+            label = { Text(atalho.rotulo) },
+            leadingIcon = {
+                Icon(
+                    imageVector = if (escolhido) Icons.Filled.Check else Icons.Outlined.Schedule,
+                    contentDescription = null,
+                    modifier = Modifier.size(FilterChipDefaults.IconSize),
+                )
+            },
+            // Alinhado com o texto da linha, depois do selo; embaixo, o mesmo vão que fica em cima
+            modifier = Modifier.padding(start = INICIO_DO_TEXTO_DA_LINHA, end = Espacos.l, bottom = Espacos.m),
+        )
+    }
     AnimatedVisibility(visible = aberta) {
         CalendarioNoLugar(data = data, dias = dias, hoje = hoje, aviso = avisoDoCalendario, onEscolher = onEscolher)
     }
 }
+
+// Onde começa o texto de uma linha dos formulários: a margem, o selo (SeloDoIcone) e o vão depois dele
+private val INICIO_DO_TEXTO_DA_LINHA = Espacos.l + 36.dp + Espacos.m
 
 /**
  * A descrição, opcional, numa linha que abre o campo ali mesmo, já com o cursor nele. Fechada, a linha

@@ -7,6 +7,7 @@ import app.jammes.boletim.domain.model.DisposicaoDoBoletim
 import app.jammes.boletim.domain.model.EstiloDasAbas
 import app.jammes.boletim.domain.model.Tema
 import app.jammes.boletim.domain.model.VisaoDaAgenda
+import app.jammes.boletim.domain.model.VisaoDosHorarios
 import app.jammes.boletim.domain.model.comHorario
 import app.jammes.boletim.domain.model.semHorario
 import app.jammes.boletim.domain.repository.ConfiguracoesRepository
@@ -69,6 +70,11 @@ class ConfiguracoesViewModel @Inject constructor(
     /** Dia, semana ou mês, no topo da agenda: ela abre na última escolhida. */
     fun escolherVisaoDaAgenda(visao: VisaoDaAgenda) {
         viewModelScope.launch { repo.salvarVisaoDaAgenda(visao) }
+    }
+
+    /** Dia ou semana, no topo dos horários: eles abrem na última escolhida. */
+    fun escolherVisaoDosHorarios(visao: VisaoDosHorarios) {
+        viewModelScope.launch { repo.salvarVisaoDosHorarios(visao) }
     }
 
     /** A chave do backup e restauração; o BoletimBackupAgent lê ela na hora do backup. */

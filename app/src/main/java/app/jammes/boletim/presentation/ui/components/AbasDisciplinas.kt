@@ -67,7 +67,8 @@ import app.jammes.boletim.presentation.ui.theme.IconesDisciplina
  * ([siglas], pelo id da disciplina) ou o nome inteiro, na vertical.
  *
  * A primeira aba é a de todas as disciplinas juntas: o Boletim Geral, e na agenda a Agenda Geral
- * ([nomeDoGeral] e [siglaDoGeral]).
+ * ([nomeDoGeral] e [siglaDoGeral]). Na edição dos horários, onde as abas são a paleta do pincel, ela
+ * é o Apagar, com outro [iconeDoGeral] e outra [corDoGeral].
  *
  * @param disciplinaAbertaId disciplina aberta no centro; null quando é a primeira aba.
  */
@@ -82,8 +83,10 @@ fun AbasDisciplinas(
     siglas: Map<Long, String> = emptyMap(),
     nomeDoGeral: String = "Boletim Geral",
     siglaDoGeral: String = SIGLA_DO_BOLETIM_GERAL,
+    iconeDoGeral: ImageVector = Icons.Filled.GridView,
+    corDoGeral: Color = MaterialTheme.colorScheme.primary,
 ) {
-    val corGeral = MaterialTheme.colorScheme.primary
+    val corGeral = corDoGeral
     val corAberta by animateColorAsState(
         targetValue = disciplinas.find { it.id == disciplinaAbertaId }
             ?.let { CoresDisciplina.de(it.cor) }
@@ -132,7 +135,7 @@ fun AbasDisciplinas(
         item {
             AbaDisciplina(
                 cor = corGeral,
-                icone = Icons.Filled.GridView,
+                icone = iconeDoGeral,
                 nome = nomeDoGeral,
                 sigla = siglaDoGeral,
                 estilo = estilo,

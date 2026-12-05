@@ -45,6 +45,7 @@ class SchemasTest {
         private val HASHES = mapOf(
             1 to "2dc9fb5fb6b81ddcac095f98a2d12575",
             2 to "c09766b944e6d3a392970aff1534914b",
+            3 to "6428af43cc57fb126cc8a4c573595f4a",
         )
     }
 }

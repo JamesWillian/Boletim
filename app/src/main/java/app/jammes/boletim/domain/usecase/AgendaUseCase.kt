@@ -43,26 +43,28 @@ class ObterAgenda @Inject constructor(
     operator fun invoke(contexto: Flow<Contexto>): Flow<Agenda> =
         contexto.map { it.anoLetivoId }
             .distinctUntilChanged()
-            .flatMapLatest { anoLetivoId ->
-                combine(
-                    disciplinaRepository.observeByAnoLetivo(anoLetivoId),
-                    avaliacaoRepository.observeByAnoLetivo(anoLetivoId),
-                    atividadeRepository.observeByAnoLetivo(anoLetivoId),
-                    regraRepository.observeByAnoLetivo(anoLetivoId),
-                    anoLetivoRepository.observeById(anoLetivoId),
-                ) { disciplinas, avaliacoes, atividades, regras, anoLetivo ->
-                    montarAgenda(
-                        disciplinas = disciplinas,
-                        avaliacoes = avaliacoes,
-                        atividades = atividades,
-                        regras = regras,
-                        periodos = anoLetivo?.periodo.orEmpty(),
-                        tipoPeriodo = anoLetivo?.tipoPeriodo ?: TipoPeriodo.UNIDADE,
-                    )
-                }
-            }
+            .flatMapLatest(::doAno)
             // O Room reemite a cada escrita nas tabelas, mesmo quando nada do ano mudou
             .distinctUntilChanged()
+
+    /** A agenda de um ano letivo. Os horários usam a mesma, para pôr as provas e as atividades nas aulas. */
+    fun doAno(anoLetivoId: Long): Flow<Agenda> =
+        combine(
+            disciplinaRepository.observeByAnoLetivo(anoLetivoId),
+            avaliacaoRepository.observeByAnoLetivo(anoLetivoId),
+            atividadeRepository.observeByAnoLetivo(anoLetivoId),
+            regraRepository.observeByAnoLetivo(anoLetivoId),
+            anoLetivoRepository.observeById(anoLetivoId),
+        ) { disciplinas, avaliacoes, atividades, regras, anoLetivo ->
+            montarAgenda(
+                disciplinas = disciplinas,
+                avaliacoes = avaliacoes,
+                atividades = atividades,
+                regras = regras,
+                periodos = anoLetivo?.periodo.orEmpty(),
+                tipoPeriodo = anoLetivo?.tipoPeriodo ?: TipoPeriodo.UNIDADE,
+            )
+        }
 }
 
 /**
