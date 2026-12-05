@@ -260,6 +260,22 @@ class AbrirAluno @Inject constructor(
     }
 }
 
+/**
+ * Abre o ano letivo [anoLetivoId] do aluno [alunoId], no período de [hoje]. É o que o toque no lembrete
+ * das aulas faz antes de mostrar os horários: o lembrete é de um ano certo, que pode não ser o mais
+ * recente do aluno. O ano que já está aberto fica como está.
+ */
+class AbrirAnoLetivo @Inject constructor(
+    private val contextoRepository: ContextoRepository,
+    private val anoLetivoRepository: AnoLetivoRepository,
+) {
+    suspend operator fun invoke(alunoId: Long, anoLetivoId: Long, hoje: LocalDate = LocalDate.now()) {
+        if (contextoRepository.contexto.first()?.anoLetivoId == anoLetivoId) return
+        val ano = anoLetivoRepository.observeById(anoLetivoId).first() ?: return
+        contextoRepository.selecionarAluno(alunoId, ano.id, ano.periodo.periodoAoAbrir(hoje))
+    }
+}
+
 class RenomearAluno @Inject constructor(
     private val alunoRepository: AlunoRepository,
 ) {

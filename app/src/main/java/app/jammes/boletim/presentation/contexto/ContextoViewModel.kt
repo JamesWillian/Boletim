@@ -8,6 +8,7 @@ import app.jammes.boletim.domain.repository.ContextoRepository
 import app.jammes.boletim.domain.repository.DisciplinaRepository
 import app.jammes.boletim.domain.repository.NotificacaoRepository
 import app.jammes.boletim.domain.usecase.AbrirAluno
+import app.jammes.boletim.domain.usecase.AbrirAnoLetivo
 import app.jammes.boletim.presentation.ui.components.siglasDasDisciplinas
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -23,6 +24,7 @@ import jakarta.inject.Inject
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
+import java.time.LocalDate
 import kotlin.collections.emptyList
 
 @HiltViewModel
@@ -33,6 +35,7 @@ class ContextoViewModel @Inject constructor(
     disciplinaRepo: DisciplinaRepository,
     notificacaoRepo: NotificacaoRepository,
     private val abrirAluno: AbrirAluno,
+    private val abrirAnoLetivo: AbrirAnoLetivo,
 ): ViewModel() {
 
     // Um pedido só: dois toques seguidos no aviso abrem a lista uma vez
@@ -43,6 +46,15 @@ class ContextoViewModel @Inject constructor(
      * até a moldura do app existir para atender: na abertura do app, ela ainda não existe.
      */
     val irParaNotificacoes: Flow<Unit> = _irParaNotificacoes.receiveAsFlow()
+
+    // Como o das notificações: dois toques seguidos no lembrete abrem os horários uma vez
+    private val _irParaHorarios = Channel<LocalDate>(Channel.CONFLATED)
+
+    /**
+     * O toque no lembrete das aulas pediu os horários do dia que ele traz, com o aluno e o ano letivo
+     * dele já abertos. Fica guardado até a moldura do app existir, como o [irParaNotificacoes].
+     */
+    val irParaHorarios: Flow<LocalDate> = _irParaHorarios.receiveAsFlow()
 
     val state: StateFlow<ContextoUiState> = contextRepo.contexto
         .map { contexto ->
@@ -130,6 +142,17 @@ class ContextoViewModel @Inject constructor(
         viewModelScope.launch {
             if (alunoId != null) abrirAluno(alunoId)
             _irParaNotificacoes.send(Unit)
+        }
+    }
+
+    /**
+     * O toque no lembrete das aulas: abre o aluno e o ano letivo dele, se for outro, e depois pede os
+     * horários no [dia] das aulas.
+     */
+    fun abrirHorarios(alunoId: Long, anoLetivoId: Long, dia: LocalDate) {
+        viewModelScope.launch {
+            abrirAnoLetivo(alunoId, anoLetivoId)
+            _irParaHorarios.send(dia)
         }
     }
 }

@@ -18,6 +18,11 @@ interface HorarioDao {
     @Query("SELECT * FROM horario WHERE ano_letivo_id = :anoLetivoId ORDER BY ordem")
     fun observarGrade(anoLetivoId: Long): Flow<List<HorarioComAulas>>
 
+    // As grades de todos os anos: o lembrete das aulas toca na hora do turno de cada uma
+    @Transaction
+    @Query("SELECT * FROM horario ORDER BY ano_letivo_id, ordem")
+    fun observarTodasAsGrades(): Flow<List<HorarioComAulas>>
+
     // As aulas saem junto, pela chave estrangeira
     @Query("DELETE FROM horario WHERE ano_letivo_id = :anoLetivoId")
     suspend fun apagarGrade(anoLetivoId: Long)

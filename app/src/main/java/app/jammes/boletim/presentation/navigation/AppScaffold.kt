@@ -63,6 +63,7 @@ import app.jammes.boletim.presentation.ui.horarios.SeletorDaVisaoDosHorarios
 import app.jammes.boletim.presentation.ui.components.rememberFundoDaBarra
 import app.jammes.boletim.presentation.ui.theme.Espacos
 import kotlinx.coroutines.flow.Flow
+import java.time.LocalDate
 
 /**
  * Moldura do app quando já existe um contexto. Só monta o layout:
@@ -96,6 +97,7 @@ fun AppScaffold(
     visaoDosHorarios: VisaoDosHorarios, // dia ou semana: o seletor do topo nos horários
     temNotificacoesNovas: Boolean, // o ponto azul no sino
     irParaNotificacoes: Flow<Unit>, // o toque num aviso do celular
+    irParaHorarios: Flow<LocalDate>, // o toque no lembrete das aulas, com o dia delas
     onSelecionarPeriodo: (PeriodoDomain?) -> Unit, // null: o ano letivo inteiro
     onEscolherVisaoDaAgenda: (VisaoDaAgenda) -> Unit,
     onEscolherVisaoDosHorarios: (VisaoDosHorarios) -> Unit,
@@ -109,6 +111,15 @@ fun AppScaffold(
         irParaNotificacoes.collect {
             navController.abrirBoletimGeral()
             navController.abrirNotificacoes()
+        }
+    }
+    // O toque no lembrete das aulas: pelo mesmo motivo, os horários abrem por cima do Boletim Geral, e
+    // já no dia das aulas
+    LaunchedEffect(irParaHorarios) {
+        irParaHorarios.collect { dia ->
+            navController.abrirBoletimGeral()
+            navController.abrirSecao(Secao.HORARIOS)
+            navController.currentBackStackEntry?.pedirDiaNosHorarios(dia)
         }
     }
 

@@ -6,7 +6,9 @@ import android.content.Intent
 import android.util.Log
 import app.jammes.boletim.domain.repository.RegistroDeFalhas
 import app.jammes.boletim.domain.usecase.AvisarNotificacoes
+import app.jammes.boletim.domain.usecase.LembrarAulas
 import app.jammes.boletim.domain.usecase.ReagendarAvisos
+import app.jammes.boletim.domain.usecase.ReagendarLembreteDasAulas
 import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
 import dagger.hilt.android.EntryPointAccessors
@@ -36,10 +38,26 @@ class AvisosReceiver : BroadcastReceiver() {
     }
 }
 
+/** O despertador do lembrete das aulas tocou: mostra os lembretes que chegaram e marca o próximo. */
+class LembreteDasAulasReceiver : BroadcastReceiver() {
+
+    override fun onReceive(context: Context, intent: Intent) {
+        val dependencias = dependenciasDosAvisos(context)
+        emSegundoPlano(dependencias.registroDeFalhas()) {
+            try {
+                withTimeout(LIMITE_PARA_AVISAR) { dependencias.lembrarAulas()(ZonedDateTime.now()) }
+            } finally {
+                // O próximo fica marcado mesmo se este falhar ou demorar demais
+                withContext(NonCancellable) { dependencias.reagendarLembreteDasAulas()() }
+            }
+        }
+    }
+}
+
 /**
- * O celular ligou, o relógio ou o fuso mudou, ou o app foi atualizado: o despertador do Android se
- * perde ou fica na hora errada, e precisa ser marcado de novo. Também quando a pessoa libera os
- * alarmes e lembretes: o despertador, que estava inexato, passa a ser exato.
+ * O celular ligou, o relógio ou o fuso mudou, ou o app foi atualizado: os despertadores do Android se
+ * perdem ou ficam na hora errada, e precisam ser marcados de novo, o dos avisos e o do lembrete das
+ * aulas. Também quando a pessoa libera os alarmes e lembretes: eles, que estavam inexatos, passam a ser exatos.
  */
 class ReagendarAvisosReceiver : BroadcastReceiver() {
 
@@ -47,7 +65,14 @@ class ReagendarAvisosReceiver : BroadcastReceiver() {
         // Só os avisos do sistema que o manifest pede
         if (intent.action !in ACOES_QUE_REAGENDAM) return
         val dependencias = dependenciasDosAvisos(context)
-        emSegundoPlano(dependencias.registroDeFalhas()) { dependencias.reagendarAvisos()() }
+        emSegundoPlano(dependencias.registroDeFalhas()) {
+            // Um não deixa de ser marcado porque o outro falhou
+            try {
+                dependencias.reagendarAvisos()()
+            } finally {
+                dependencias.reagendarLembreteDasAulas()()
+            }
+        }
     }
 }
 
@@ -66,6 +91,8 @@ private val ACOES_QUE_REAGENDAM = setOf(
 interface DependenciasDosAvisos {
     fun avisarNotificacoes(): AvisarNotificacoes
     fun reagendarAvisos(): ReagendarAvisos
+    fun lembrarAulas(): LembrarAulas
+    fun reagendarLembreteDasAulas(): ReagendarLembreteDasAulas
     fun registroDeFalhas(): RegistroDeFalhas
 }
 

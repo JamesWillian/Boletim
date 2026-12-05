@@ -45,6 +45,7 @@ import app.jammes.boletim.presentation.ui.notificacoes.NotificacoesScreen
 import app.jammes.boletim.presentation.ui.onboarding.NovoAnoLetivoScreen
 import app.jammes.boletim.presentation.ui.onboarding.OnboardingScreen
 import kotlinx.coroutines.flow.StateFlow
+import java.time.LocalDate
 
 /**
  * Grafo de navegação: decide qual tela ocupa o centro do [AppScaffold].
@@ -97,8 +98,11 @@ fun AppNavHost(
                 }
                 composable<Routes.Horarios> { entrada ->
                     val filtro by entrada.filtroDosHorarios.collectAsStateWithLifecycle()
+                    val diaPedido by entrada.diaPedidoNosHorarios.collectAsStateWithLifecycle()
                     HorariosScreen(
                         filtro = filtro,
+                        diaPedido = diaPedido?.let(LocalDate::ofEpochDay),
+                        onDiaPedidoAtendido = entrada::esquecerDiaPedido,
                         onEditar = { pincel, montar -> navController.abrirEdicaoDosHorarios(pincel, montar) },
                         onAbrirDisciplina = { id ->
                             navController.abrirSecao(Secao.BOLETIM)
@@ -471,6 +475,23 @@ fun NavBackStackEntry.filtrarHorarios(disciplinaId: Long?) {
 }
 
 private const val FILTRO_DOS_HORARIOS = "filtroDosHorarios"
+
+/**
+ * O dia que o toque no lembrete das aulas pediu para os horários mostrarem, em dias desde 1970. Fica na
+ * entrada até a tela atender; depois, null.
+ */
+val NavBackStackEntry.diaPedidoNosHorarios: StateFlow<Long?>
+    get() = savedStateHandle.getStateFlow(DIA_PEDIDO_NOS_HORARIOS, null)
+
+fun NavBackStackEntry.pedirDiaNosHorarios(dia: LocalDate) {
+    savedStateHandle[DIA_PEDIDO_NOS_HORARIOS] = dia.toEpochDay()
+}
+
+fun NavBackStackEntry.esquecerDiaPedido() {
+    savedStateHandle[DIA_PEDIDO_NOS_HORARIOS] = null
+}
+
+private const val DIA_PEDIDO_NOS_HORARIOS = "diaPedidoNosHorarios"
 
 /** Disciplina aberta no centro; null em qualquer outra tela, inclusive no Boletim Geral. */
 val NavBackStackEntry.disciplinaAbertaId: Long?
