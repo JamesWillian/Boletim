@@ -19,6 +19,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.jammes.boletim.avisos.AberturaPeloAviso
+import app.jammes.boletim.avisos.AberturaPeloLembrete
 import app.jammes.boletim.domain.repository.RegistroDeUso
 import app.jammes.boletim.presentation.contexto.ContextoUiState
 import app.jammes.boletim.presentation.contexto.ContextoViewModel
@@ -88,8 +89,8 @@ class MainActivity : ComponentActivity() {
             }
         }
 
-        // Aberto pelo toque num aviso do celular. Só na primeira criação: girar a tela recria a
-        // Activity com o mesmo intent, e o pedido já foi atendido
+        // Aberto pelo toque num aviso do celular ou no lembrete das aulas. Só na primeira criação: girar
+        // a tela recria a Activity com o mesmo intent, e o pedido já foi atendido
         if (savedInstanceState == null) atenderAviso(intent)
     }
 
@@ -108,6 +109,10 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun atenderAviso(intent: Intent) {
+        AberturaPeloLembrete.ler(intent)?.let { lembrete ->
+            contextoVm.abrirHorarios(lembrete.alunoId, lembrete.anoLetivoId, lembrete.dia)
+            return
+        }
         val pedido = AberturaPeloAviso.ler(intent) ?: return
         contextoVm.abrirNotificacoes(pedido.alunoId)
     }

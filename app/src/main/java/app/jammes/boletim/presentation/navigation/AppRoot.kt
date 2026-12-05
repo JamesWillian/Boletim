@@ -69,6 +69,7 @@ fun AppRoot(onTelaAberta: (String) -> Unit) {
                 visaoDosHorarios = (configuracoes ?: Configuracoes()).visaoDosHorarios,
                 temNotificacoesNovas = temNotificacoesNovas,
                 irParaNotificacoes = contextoVm.irParaNotificacoes,
+                irParaHorarios = contextoVm.irParaHorarios,
                 onSelecionarPeriodo = { periodo -> contextoVm.trocarPeriodo(periodo?.id) },
                 onEscolherVisaoDaAgenda = configuracoesVm::escolherVisaoDaAgenda,
                 onEscolherVisaoDosHorarios = configuracoesVm::escolherVisaoDosHorarios,

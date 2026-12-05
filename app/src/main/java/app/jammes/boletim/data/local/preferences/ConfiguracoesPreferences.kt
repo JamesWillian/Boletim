@@ -5,6 +5,7 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
+import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
@@ -22,9 +23,11 @@ import jakarta.inject.Singleton
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import java.io.File
 import java.io.IOException
+import java.time.Instant
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 import java.time.format.DateTimeParseException
@@ -53,6 +56,7 @@ class ConfiguracoesPreferences @Inject constructor(
         val NOTIFICACOES_ATIVAS = booleanPreferencesKey("notificacoes_ativas")
         val HORARIOS_DAS_NOTIFICACOES = stringSetPreferencesKey("horarios_das_notificacoes") // "19:00"
         val PERMISSAO_DE_NOTIFICACOES_PEDIDA = booleanPreferencesKey("permissao_de_notificacoes_pedida")
+        val LEMBRETE_DAS_AULAS_ATE = longPreferencesKey("lembrete_das_aulas_ate") // em milissegundos
     }
 
     private val preferencias: Flow<Preferences> = context.dataStore.data
@@ -72,6 +76,14 @@ class ConfiguracoesPreferences @Inject constructor(
 
     suspend fun marcarPermissaoDeNotificacoesPedida() {
         context.dataStore.edit { it[Keys.PERMISSAO_DE_NOTIFICACOES_PEDIDA] = true }
+    }
+
+    /** Até quando o lembrete das aulas já tocou. Como o pedido de permissão, fica fora das Configuracoes. */
+    suspend fun lembreteDasAulasAte(): Instant? =
+        preferencias.first()[Keys.LEMBRETE_DAS_AULAS_ATE]?.let(Instant::ofEpochMilli)
+
+    suspend fun marcarLembreteDasAulasAte(instante: Instant) {
+        context.dataStore.edit { it[Keys.LEMBRETE_DAS_AULAS_ATE] = instante.toEpochMilli() }
     }
 
     suspend fun salvarTema(tema: Tema) {

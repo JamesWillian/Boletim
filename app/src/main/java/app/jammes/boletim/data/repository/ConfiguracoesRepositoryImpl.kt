@@ -10,6 +10,7 @@ import app.jammes.boletim.domain.model.Tema
 import app.jammes.boletim.domain.repository.ConfiguracoesRepository
 import jakarta.inject.Inject
 import kotlinx.coroutines.flow.Flow
+import java.time.Instant
 import java.time.LocalTime
 
 class ConfiguracoesRepositoryImpl @Inject constructor(
@@ -39,4 +40,8 @@ class ConfiguracoesRepositoryImpl @Inject constructor(
     override val permissaoDeNotificacoesPedida: Flow<Boolean> = prefs.permissaoDeNotificacoesPedida
 
     override suspend fun marcarPermissaoDeNotificacoesPedida() = prefs.marcarPermissaoDeNotificacoesPedida()
+
+    override suspend fun lembreteDasAulasAte(): Instant? = prefs.lembreteDasAulasAte()
+
+    override suspend fun marcarLembreteDasAulasAte(instante: Instant) = prefs.marcarLembreteDasAulasAte(instante)
 }

@@ -22,6 +22,11 @@ class HorarioRepositoryImpl @Inject constructor(
             // O Room reemite a cada escrita nas tabelas, mesmo quando a grade do ano não mudou
             .distinctUntilChanged()
 
+    override fun observeTodasAsGrades(): Flow<Map<Long, GradeHoraria>> =
+        horarioDao.observarTodasAsGrades()
+            .map { linhas -> linhas.groupBy { it.horario.anoLetivoId }.mapValues { (_, doAno) -> doAno.toDomain() } }
+            .distinctUntilChanged()
+
     override suspend fun salvarGrade(anoLetivoId: Long, grade: GradeHoraria) {
         horarioDao.substituirGrade(anoLetivoId, grade.toEntities(anoLetivoId))
     }

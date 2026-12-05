@@ -7,6 +7,7 @@ import app.jammes.boletim.domain.model.VisaoDosHorarios
 import app.jammes.boletim.domain.model.EstiloDasAbas
 import app.jammes.boletim.domain.model.Tema
 import kotlinx.coroutines.flow.Flow
+import java.time.Instant
 import java.time.LocalTime
 
 /**
@@ -42,4 +43,12 @@ interface ConfiguracoesRepository {
     val permissaoDeNotificacoesPedida: Flow<Boolean>
 
     suspend fun marcarPermissaoDeNotificacoesPedida()
+
+    /**
+     * Até quando o lembrete das aulas já tocou: os de antes não tocam de novo. null antes de o despertador
+     * dele ser marcado pela primeira vez.
+     */
+    suspend fun lembreteDasAulasAte(): Instant?
+
+    suspend fun marcarLembreteDasAulasAte(instante: Instant)
 }

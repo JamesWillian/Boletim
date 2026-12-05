@@ -53,6 +53,11 @@
             android:name=".avisos.AvisosReceiver"
             android:exported="false" />
 
+        <!-- O despertador do lembrete das aulas, à parte do dos avisos -->
+        <receiver
+            android:name=".avisos.LembreteDasAulasReceiver"
+            android:exported="false" />
+
         <!-- Marca o despertador de novo quando ele se perde ou fica na hora errada. Os avisos do
              sistema chegam mesmo sem exported -->
         <receiver

@@ -14,6 +14,7 @@ import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material3.Button
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -36,7 +37,8 @@ import java.time.LocalDate
 /**
  * Os horários das aulas: a grade da semana ou as aulas de um dia, a [VisaoDosHorarios] escolhida no
  * seletor do topo. As abas da lateral filtram a matéria ([filtro]; null, todas). O dia escolhido é o
- * mesmo nas duas visões: tocar num dia da grade abre ele na visão Dia.
+ * mesmo nas duas visões: tocar num dia da grade abre ele na visão Dia. O toque no lembrete das aulas
+ * também, com o [diaPedido].
  *
  * Sem grade ainda, a seção mostra o caminho para montar; o Editar e o Montar chamam [onEditar], com a
  * matéria da aba como pincel.
@@ -47,6 +49,8 @@ fun HorariosScreen(
     onEditar: (pincel: Long?, montar: Boolean) -> Unit,
     onAbrirDisciplina: (Long) -> Unit,
     modifier: Modifier = Modifier,
+    diaPedido: LocalDate? = null, // o dia do lembrete das aulas, até a tela atender
+    onDiaPedidoAtendido: () -> Unit = {},
     viewModel: HorariosViewModel = hiltViewModel(),
     // O da Activity: a visão é a do seletor do topo, gravada nas configurações
     configuracoesViewModel: ConfiguracoesViewModel = hiltViewModel(LocalActivity.current as ViewModelStoreOwner),
@@ -59,6 +63,15 @@ fun HorariosScreen(
     // O dia escolhido, que sobrevive a girar a tela; null, o dia de abrir (hoje, ou o próximo com aula)
     var diaEscolhido by rememberSaveable { mutableStateOf<LocalDate?>(null) }
     var faltaNoDia by rememberSaveable { mutableStateOf<LocalDate?>(null) }
+
+    // O toque no lembrete das aulas abre o dia delas na visão Dia, como o toque num dia da grade
+    LaunchedEffect(diaPedido) {
+        if (diaPedido != null) {
+            diaEscolhido = diaPedido
+            configuracoesViewModel.escolherVisaoDosHorarios(VisaoDosHorarios.DIA)
+            onDiaPedidoAtendido()
+        }
+    }
 
     // No meio do que a barra de baixo, por cima da tela, deixa à vista
     val noMeio = Modifier.fillMaxSize().padding(bottom = LocalEspacoDaBarraDeNavegacao.current)

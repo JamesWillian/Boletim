@@ -12,6 +12,10 @@ internal const val TAG_DO_ALUNO = "aluno"
 internal const val TAG_DO_RESUMO = "resumo"
 internal const val ID_DO_RESUMO = 0
 
+// O lembrete das aulas tem um canal à parte, e cada ano letivo, o seu: a tag é a das aulas e o id, o do ano
+internal const val CANAL_DAS_AULAS = "aulas"
+internal const val TAG_DAS_AULAS = "aulas"
+
 /**
  * O canal dos avisos, que aparece nas configurações do Android como "Avisos do Boletim Escolar". Criar de
  * novo não muda o que a pessoa já ajustou nele, então dá para chamar sempre que o app abre.
@@ -26,13 +30,29 @@ fun criarCanalDosAvisos(context: Context) {
 }
 
 /**
- * Se o Android deixa o app mostrar os avisos: a permissão (do Android 13 em diante), as notificações
- * do app ligadas e o canal dos avisos ligado.
+ * O canal do lembrete das aulas, à parte do dos avisos: nas configurações do Android, dá para desligar um
+ * sem o outro. Como o dos avisos, criar de novo não muda o que a pessoa ajustou.
  */
-fun notificacoesLiberadas(context: Context): Boolean {
+fun criarCanalDasAulas(context: Context) {
+    NotificationManagerCompat.from(context).createNotificationChannel(
+        NotificationChannelCompat.Builder(CANAL_DAS_AULAS, NotificationManagerCompat.IMPORTANCE_DEFAULT)
+            .setName("Aulas do dia")
+            .setDescription(
+                "As aulas de cada dia: na véspera, para quem estuda de manhã ou em tempo integral; " +
+                    "no próprio dia, para quem estuda à tarde ou à noite"
+            )
+            .build()
+    )
+}
+
+/**
+ * Se o Android deixa o app mostrar notificações no [canal]: a permissão (do Android 13 em diante), as
+ * notificações do app ligadas e o canal ligado.
+ */
+fun notificacoesLiberadas(context: Context, canal: String = CANAL_DOS_AVISOS): Boolean {
     val gerente = NotificationManagerCompat.from(context)
     if (!gerente.areNotificationsEnabled()) return false
     // Antes de o canal existir, vale o que o app inteiro diz
-    val canal = gerente.getNotificationChannelCompat(CANAL_DOS_AVISOS) ?: return true
-    return canal.importance != NotificationManagerCompat.IMPORTANCE_NONE
+    val doCanal = gerente.getNotificationChannelCompat(canal) ?: return true
+    return doCanal.importance != NotificationManagerCompat.IMPORTANCE_NONE
 }
