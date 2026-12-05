@@ -3,12 +3,15 @@ package app.jammes.boletim.data.mapper
 import app.jammes.boletim.data.local.entity.AlunoEntity
 import app.jammes.boletim.data.local.entity.AnoLetivoEntity
 import app.jammes.boletim.data.local.entity.AtividadeEntity
+import app.jammes.boletim.data.local.entity.AulaEntity
 import app.jammes.boletim.data.local.entity.AvaliacaoEntity
 import app.jammes.boletim.data.local.entity.ContagemDoAluno
 import app.jammes.boletim.data.local.entity.ContagemLancamentos
 import app.jammes.boletim.data.local.entity.DisciplinaComDados
 import app.jammes.boletim.data.local.entity.DisciplinaEntity
 import app.jammes.boletim.data.local.entity.FaltaEntity
+import app.jammes.boletim.data.local.entity.HorarioComAulas
+import app.jammes.boletim.data.local.entity.HorarioEntity
 import app.jammes.boletim.data.local.entity.MateriaEntity
 import app.jammes.boletim.data.local.entity.NotificacaoEntity
 import app.jammes.boletim.data.local.entity.PeriodoEntity
@@ -22,6 +25,8 @@ import app.jammes.boletim.domain.model.TipoAvaliacao
 import app.jammes.boletim.domain.model.DisciplinaDomain
 import app.jammes.boletim.domain.model.FaltaDomain
 import app.jammes.boletim.domain.model.FonteMateria
+import app.jammes.boletim.domain.model.GradeHoraria
+import app.jammes.boletim.domain.model.Horario
 import app.jammes.boletim.domain.model.IconeMateria
 import app.jammes.boletim.domain.model.Lancamentos
 import app.jammes.boletim.domain.model.MateriaDomain
@@ -30,6 +35,7 @@ import app.jammes.boletim.domain.model.PeriodoDomain
 import app.jammes.boletim.domain.model.RegraAvaliacaoDomain
 import app.jammes.boletim.domain.model.ResumoDoAluno
 import app.jammes.boletim.domain.model.TipoArredondamento
+import app.jammes.boletim.domain.model.TipoDoHorario
 import app.jammes.boletim.domain.model.TipoMedia
 import app.jammes.boletim.domain.model.TipoNotificacao
 import app.jammes.boletim.domain.model.TipoPeriodo
@@ -282,3 +288,38 @@ fun NotificacaoDomain.toEntity(): NotificacaoEntity = NotificacaoEntity(
     disciplinaId = disciplinaId,
     avaliacaoId = avaliacaoId
 )
+/**
+ * As linhas da grade, na ordem, com a disciplina de cada dia. Um dia que não existe (gravado fora de 1
+ * a 7) fica de fora, e uma pausa não tem aulas.
+ */
+fun List<HorarioComAulas>.toDomain(): GradeHoraria = GradeHoraria(
+    sortedBy { it.horario.ordem }.map { (horario, aulas) ->
+        val tipo = TipoDoHorario.fromString(horario.tipo)
+        Horario(
+            inicio = horario.inicio,
+            fim = horario.fim,
+            tipo = tipo,
+            aulas = if (tipo != TipoDoHorario.AULA) emptyMap() else aulas.mapNotNull { aula ->
+                diaDaSemana(aula.diaDaSemana)?.let { it to aula.disciplinaId }
+            }.toMap(),
+        )
+    }
+)
+
+/** As linhas da grade para gravar, na ordem, cada uma com as aulas dela (o id do horário vem na gravação). */
+fun GradeHoraria.toEntities(anoLetivoId: Long): List<Pair<HorarioEntity, List<AulaEntity>>> =
+    horarios.mapIndexed { i, horario ->
+        HorarioEntity(
+            anoLetivoId = anoLetivoId,
+            ordem = i,
+            inicio = horario.inicio,
+            fim = horario.fim,
+            tipo = horario.tipo.name,
+        ) to if (horario.tipo != TipoDoHorario.AULA) emptyList() else horario.aulas.map { (dia, disciplinaId) ->
+            AulaEntity(horarioId = 0L, diaDaSemana = dia.value, disciplinaId = disciplinaId)
+        }
+    }
+
+/** O dia da semana gravado como número, de 1 (segunda) a 7 (domingo); fora disso, null. */
+private fun diaDaSemana(valor: Int): java.time.DayOfWeek? =
+    if (valor in 1..7) java.time.DayOfWeek.of(valor) else null

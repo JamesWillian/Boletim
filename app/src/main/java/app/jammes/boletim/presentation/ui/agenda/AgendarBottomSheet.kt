@@ -28,11 +28,14 @@ import app.jammes.boletim.domain.model.Agenda
 import app.jammes.boletim.domain.model.AtividadeDomain
 import app.jammes.boletim.domain.model.AvaliacaoDomain
 import app.jammes.boletim.domain.model.DisciplinaDomain
+import app.jammes.boletim.domain.model.GradeHoraria
 import app.jammes.boletim.domain.model.RegraAvaliacaoDomain
 import app.jammes.boletim.domain.model.intervalo
+import app.jammes.boletim.domain.model.proximaAula
 import app.jammes.boletim.domain.usecase.atividadeNoDia
 import app.jammes.boletim.domain.usecase.avaliacaoNoDia
 import app.jammes.boletim.domain.usecase.paraDisciplina
+import app.jammes.boletim.presentation.ui.components.AtalhoDaData
 import app.jammes.boletim.presentation.ui.components.FORMA_DA_FOLHA
 import app.jammes.boletim.presentation.ui.components.OpcaoDoSeletor
 import app.jammes.boletim.presentation.ui.components.Rotulo
@@ -40,10 +43,12 @@ import app.jammes.boletim.presentation.ui.components.SeletorEmPilula
 import app.jammes.boletim.presentation.ui.components.rememberFecharFolha
 import app.jammes.boletim.presentation.ui.disciplina.FormularioAvaliacao
 import app.jammes.boletim.presentation.ui.disciplina.FormularioDaAvaliacao
+import app.jammes.boletim.presentation.ui.disciplina.diaCurto
 import app.jammes.boletim.presentation.ui.theme.CoresDisciplina
 import app.jammes.boletim.presentation.ui.theme.Espacos
 import app.jammes.boletim.presentation.ui.theme.IconesDisciplina
 import java.time.LocalDate
+import java.time.LocalDateTime
 
 /** O que a folha de agendar cria. */
 enum class TipoDoAgendamento(val nome: String) {
@@ -57,7 +62,8 @@ enum class TipoDoAgendamento(val nome: String) {
  * dela, e a escolha não aparece. Embaixo, o formulário de cada uma, o mesmo da edição.
  *
  * Trocar de avaliação para atividade (e de volta) leva junto o nome, a data e a descrição; trocar de
- * matéria não apaga nada.
+ * matéria não apaga nada. Com a matéria na [grade], a data oferece a próxima aula dela num toque: "para
+ * a próxima aula" é como o professor costuma marcar.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -68,6 +74,7 @@ fun AgendarBottomSheet(
     onDismiss: () -> Unit,
     onSalvarAvaliacao: (AvaliacaoDomain, RegraAvaliacaoDomain) -> Unit,
     onSalvarAtividade: (AtividadeDomain) -> Unit,
+    grade: GradeHoraria = GradeHoraria(),
 ) {
     val abertas = agenda.disciplinasAbertas
     val fixa = abertas.find { it.id == disciplinaDoFiltro }
@@ -83,6 +90,12 @@ fun AgendarBottomSheet(
     val atividade = remember(disciplina.id) { atividadeNoDia(disciplina.id, dia) }
     var formularioDaAvaliacao by rememberSaveable { mutableStateOf(FormularioAvaliacao.de(avaliacao)) }
     var formularioDaAtividade by rememberSaveable { mutableStateOf(FormularioAtividade.de(atividade)) }
+    val agora = remember { LocalDateTime.now() }
+    val proximaAula = remember(grade, disciplina, agenda.periodos) {
+        grade.proximaAula(disciplina, agora, agenda.periodos)?.let { (dia, _) ->
+            AtalhoDaData(rotulo = "Próxima aula · ${diaCurto(dia, agora.toLocalDate())}", data = dia)
+        }
+    }
 
     // O que já foi escrito num vai para o outro. A avaliação fica nos dias com aula: a data da atividade
     // vai para o mais perto deles
@@ -134,6 +147,7 @@ fun AgendarBottomSheet(
                 onExcluir = {},
                 titulo = "Agendar",
                 topo = topo,
+                atalhoDaData = proximaAula,
             )
             TipoDoAgendamento.ATIVIDADE -> FormularioDaAtividade(
                 formulario = formularioDaAtividade,
@@ -146,6 +160,7 @@ fun AgendarBottomSheet(
                 onExcluir = {},
                 titulo = "Agendar",
                 topo = topo,
+                atalhoDaData = proximaAula,
             )
         }
     }

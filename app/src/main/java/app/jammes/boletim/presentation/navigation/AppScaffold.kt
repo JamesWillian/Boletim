@@ -49,6 +49,7 @@ import app.jammes.boletim.domain.model.DisciplinaDomain
 import app.jammes.boletim.domain.model.EstiloDasAbas
 import app.jammes.boletim.domain.model.PeriodoDomain
 import app.jammes.boletim.domain.model.VisaoDaAgenda
+import app.jammes.boletim.domain.model.VisaoDosHorarios
 import app.jammes.boletim.presentation.ui.agenda.SeletorDaVisao
 import app.jammes.boletim.presentation.ui.components.AbasDisciplinas
 import app.jammes.boletim.presentation.ui.components.BarraDeNavegacao
@@ -58,6 +59,7 @@ import app.jammes.boletim.presentation.ui.components.SeletorDePeriodo
 import app.jammes.boletim.presentation.ui.components.espacoDaBarraDeNavegacao
 import app.jammes.boletim.presentation.ui.components.esmaecerPontas
 import app.jammes.boletim.presentation.ui.components.fundoDaBarra
+import app.jammes.boletim.presentation.ui.horarios.SeletorDaVisaoDosHorarios
 import app.jammes.boletim.presentation.ui.components.rememberFundoDaBarra
 import app.jammes.boletim.presentation.ui.theme.Espacos
 import kotlinx.coroutines.flow.Flow
@@ -68,11 +70,11 @@ import kotlinx.coroutines.flow.Flow
  * ```
  * ┌─────────────────────────────────┐
  * │ IdentificacaoCard               │ ◄── some nos ajustes do ano, na edição da disciplina, nas configurações e nas notificações; o aluno abre o perfil, o sino as notificações
- * │ (seletor da seção)              │ ◄── os períodos no Boletim, dia/semana/mês na agenda
+ * │ (seletor da seção)              │ ◄── os períodos no Boletim, dia/semana/mês na agenda, dia/semana nos horários
  * ├────────────────────────────┬────┤
  * │                            │    │
  * │ AppNavHost                 │ ◄──── AbasDisciplinas: no Boletim abrem as disciplinas,
- * │ (a tela aberta no momento) │    │   na agenda filtram a matéria
+ * │ (a tela aberta no momento) │    │   na agenda e nos horários filtram a matéria
  * │                            │    │
  * │ ╭─────────────────────────────╮ │
  * │ │ BarraDeNavegacao            │ │ ◄── Boletim · Agenda · Horários, por cima da tela e das abas,
@@ -91,10 +93,12 @@ fun AppScaffold(
     siglas: Map<Long, String>, // pelo id da disciplina, para as abas no estilo "Ícones + sigla"
     estiloDasAbas: EstiloDasAbas,
     visaoDaAgenda: VisaoDaAgenda, // dia, semana ou mês: o seletor do topo na agenda
+    visaoDosHorarios: VisaoDosHorarios, // dia ou semana: o seletor do topo nos horários
     temNotificacoesNovas: Boolean, // o ponto azul no sino
     irParaNotificacoes: Flow<Unit>, // o toque num aviso do celular
     onSelecionarPeriodo: (PeriodoDomain?) -> Unit, // null: o ano letivo inteiro
     onEscolherVisaoDaAgenda: (VisaoDaAgenda) -> Unit,
+    onEscolherVisaoDosHorarios: (VisaoDosHorarios) -> Unit,
     onTelaAberta: (String) -> Unit, // o nome da tela, para o registro de uso
     modifier: Modifier = Modifier,
     navController: NavHostController = rememberNavController(),
@@ -154,8 +158,10 @@ fun AppScaffold(
                                     contexto = contexto,
                                     anosLetivos = anosLetivos,
                                     visaoDaAgenda = visaoDaAgenda,
+                                    visaoDosHorarios = visaoDosHorarios,
                                     onSelecionarPeriodo = onSelecionarPeriodo,
                                     onEscolherVisaoDaAgenda = onEscolherVisaoDaAgenda,
+                                    onEscolherVisaoDosHorarios = onEscolherVisaoDosHorarios,
                                 )
                             },
                         )
@@ -234,7 +240,7 @@ private val ESMAECIDO_DO_PE = 24.dp
 
 /**
  * O seletor embaixo do aluno, o da seção aberta: os períodos no Boletim, dia, semana ou mês na
- * agenda, nada nos horários. Trocando de seção, um dá lugar ao outro sem pular a altura do topo.
+ * agenda, dia ou semana nos horários. Trocando de seção, um dá lugar ao outro sem pular a altura do topo.
  */
 @Composable
 private fun SeletorDaSecao(
@@ -242,8 +248,10 @@ private fun SeletorDaSecao(
     contexto: Contexto,
     anosLetivos: List<AnoLetivoDomain>,
     visaoDaAgenda: VisaoDaAgenda,
+    visaoDosHorarios: VisaoDosHorarios,
     onSelecionarPeriodo: (PeriodoDomain?) -> Unit,
     onEscolherVisaoDaAgenda: (VisaoDaAgenda) -> Unit,
+    onEscolherVisaoDosHorarios: (VisaoDosHorarios) -> Unit,
 ) {
     AnimatedContent(
         targetState = secao,
@@ -254,14 +262,16 @@ private fun SeletorDaSecao(
         when (aberta) {
             Secao.BOLETIM -> SeletorDePeriodo(contexto, anosLetivos, onSelecionarPeriodo, margem)
             Secao.AGENDA -> SeletorDaVisao(visaoDaAgenda, onEscolherVisaoDaAgenda, margem)
-            Secao.HORARIOS, null -> Unit
+            Secao.HORARIOS -> SeletorDaVisaoDosHorarios(visaoDosHorarios, onEscolherVisaoDosHorarios, margem)
+            null -> Unit
         }
     }
 }
 
 /**
  * As abas das disciplinas, ligadas à seção da [entrada]. No Boletim, abrem a disciplina; na agenda,
- * filtram as avaliações e as atividades pela matéria, e a primeira aba é a de todas.
+ * filtram as avaliações e as atividades pela matéria, e nos horários, as aulas. Nessas duas, a
+ * primeira aba é a de todas.
  */
 @Composable
 private fun AbasDaSecao(
@@ -283,6 +293,17 @@ private fun AbasDaSecao(
             siglas = siglas,
             // A primeira aba, de todas as matérias, como o Boletim Geral; a sigla é o mesmo "Geral"
             nomeDoGeral = "Agenda Geral",
+        )
+    } else if (entrada?.secao == Secao.HORARIOS) {
+        val filtro by remember(entrada) { entrada.filtroDosHorarios }.collectAsStateWithLifecycle()
+        AbasDisciplinas(
+            disciplinas = disciplinas,
+            disciplinaAbertaId = filtro,
+            onAbrirBoletimGeral = { entrada.filtrarHorarios(null) },
+            onAbrirDisciplina = { id -> entrada.filtrarHorarios(id) },
+            estilo = estilo,
+            siglas = siglas,
+            nomeDoGeral = "Horário Geral",
         )
     } else {
         AbasDisciplinas(

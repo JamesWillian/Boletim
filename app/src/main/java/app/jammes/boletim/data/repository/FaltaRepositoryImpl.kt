@@ -21,6 +21,9 @@ class FaltaRepositoryImpl @Inject constructor(
         }
     }
 
+    override fun observeByAnoLetivo(anoLetivoId: Long): Flow<List<FaltaDomain>> =
+        faltaDao.observarPorAnoLetivo(anoLetivoId).map { faltas -> faltas.map { it.toDomain() } }
+
     override suspend fun upsert(falta: FaltaDomain): Long {
         val faltaEntity = falta.toEntity()
 

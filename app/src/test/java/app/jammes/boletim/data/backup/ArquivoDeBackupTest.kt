@@ -3,9 +3,11 @@ package app.jammes.boletim.data.backup
 import app.jammes.boletim.data.local.entity.AlunoEntity
 import app.jammes.boletim.data.local.entity.AnoLetivoEntity
 import app.jammes.boletim.data.local.entity.AtividadeEntity
+import app.jammes.boletim.data.local.entity.AulaEntity
 import app.jammes.boletim.data.local.entity.AvaliacaoEntity
 import app.jammes.boletim.data.local.entity.DisciplinaEntity
 import app.jammes.boletim.data.local.entity.FaltaEntity
+import app.jammes.boletim.data.local.entity.HorarioEntity
 import app.jammes.boletim.data.local.entity.MateriaEntity
 import app.jammes.boletim.data.local.entity.PeriodoEntity
 import app.jammes.boletim.data.local.entity.RegraAvaliacaoEntity
@@ -22,6 +24,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.lang.reflect.Modifier
 import java.time.LocalDate
+import java.time.LocalTime
 import kotlin.time.Instant
 
 /** O formato do arquivo de backup: o que sai volta igual, e o que não serve é recusado com o motivo. */
@@ -64,6 +67,8 @@ class ArquivoDeBackupTest {
             AvaliacaoEntity::class.java to AvaliacaoJson::class.java,
             FaltaEntity::class.java to FaltaJson::class.java,
             AtividadeEntity::class.java to AtividadeJson::class.java,
+            HorarioEntity::class.java to HorarioJson::class.java,
+            AulaEntity::class.java to AulaJson::class.java,
         )
 
         pares.forEach { (entidade, json) ->
@@ -116,6 +121,25 @@ class ArquivoDeBackupTest {
 
         assertEquals(emptyList<AtividadeEntity>(), lido.copia.atividades)
         assertEquals(COPIA.avaliacoes.map { it.copy(descricao = null) }, lido.copia.avaliacoes)
+    }
+
+    @Test fun `arquivo da versao 3 abre, sem a grade de horarios`() {
+        // A versão 3 ainda não tinha os horários das aulas
+        val raiz = Json.parseToJsonElement(escreverBackup(COPIA, EXPORTADO_EM)).jsonObject
+        val versao3 = JsonObject(raiz - "horarios" - "aulas" + ("versao" to JsonPrimitive(3))).toString()
+
+        val lido = lerBackup(versao3)
+
+        assertEquals(emptyList<HorarioEntity>(), lido.copia.horarios)
+        assertEquals(emptyList<AulaEntity>(), lido.copia.aulas)
+        assertEquals(COPIA.atividades, lido.copia.atividades)
+    }
+
+    @Test fun `as horas da grade vao no formato ISO`() {
+        val texto = escreverBackup(COPIA, EXPORTADO_EM)
+
+        assertTrue(texto.contains("\"inicio\": \"07:00\""))
+        assertTrue(texto.contains("\"fim\": \"09:50\""))
     }
 
     // O que não é backup -------------------------------------------------------------------
@@ -175,6 +199,24 @@ class ArquivoDeBackupTest {
         assertEquals(BACKUP_ALTERADO, motivo(escreverBackup(copia, EXPORTADO_EM)))
     }
 
+    @Test fun `aula de um horario que nao esta no arquivo e backup alterado`() {
+        val copia = COPIA.copy(aulas = listOf(COPIA.aulas[0].copy(horarioId = 99)))
+
+        assertEquals(BACKUP_ALTERADO, motivo(escreverBackup(copia, EXPORTADO_EM)))
+    }
+
+    @Test fun `aula num dia que nao existe e backup alterado`() {
+        val copia = COPIA.copy(aulas = listOf(COPIA.aulas[0].copy(diaDaSemana = 8)))
+
+        assertEquals(BACKUP_ALTERADO, motivo(escreverBackup(copia, EXPORTADO_EM)))
+    }
+
+    @Test fun `horario de um ano letivo que nao esta no arquivo e backup alterado`() {
+        val copia = COPIA.copy(horarios = COPIA.horarios.map { it.copy(anoLetivoId = 99) })
+
+        assertEquals(BACKUP_ALTERADO, motivo(escreverBackup(copia, EXPORTADO_EM)))
+    }
+
     @Test fun `id repetido numa tabela e backup alterado`() {
         val copia = COPIA.copy(alunos = COPIA.alunos + aluno(id = 1, nome = "Outro com o mesmo id"))
 
@@ -190,6 +232,8 @@ class ArquivoDeBackupTest {
             avaliacoes = emptyList(),
             faltas = emptyList(),
             atividades = emptyList(),
+            horarios = emptyList(),
+            aulas = emptyList(),
         )
 
         assertEquals(SEM_ANO_LETIVO, motivo(escreverBackup(soOAluno, EXPORTADO_EM)))
@@ -283,6 +327,17 @@ class ArquivoDeBackupTest {
                     id = 2, disciplinaId = 2, nome = "Montar o robô", descricao = null,
                     data = LocalDate.of(2026, 9, 10), concluida = false, criadoEm = CRIADO_EM,
                 ),
+            ),
+            // Uma aula, o recreio e a aula dupla depois dele, com as matérias de segunda e terça
+            horarios = listOf(
+                HorarioEntity(id = 1, anoLetivoId = 1, ordem = 0, inicio = LocalTime.of(7, 0), fim = LocalTime.of(7, 50), tipo = "AULA"),
+                HorarioEntity(id = 2, anoLetivoId = 1, ordem = 1, inicio = LocalTime.of(7, 50), fim = LocalTime.of(8, 10), tipo = "INTERVALO"),
+                HorarioEntity(id = 3, anoLetivoId = 1, ordem = 2, inicio = LocalTime.of(8, 10), fim = LocalTime.of(9, 50), tipo = "AULA"),
+            ),
+            aulas = listOf(
+                AulaEntity(id = 1, horarioId = 1, diaDaSemana = 1, disciplinaId = 1),
+                AulaEntity(id = 2, horarioId = 1, diaDaSemana = 2, disciplinaId = 2),
+                AulaEntity(id = 3, horarioId = 3, diaDaSemana = 1, disciplinaId = 2),
             ),
         )
     }

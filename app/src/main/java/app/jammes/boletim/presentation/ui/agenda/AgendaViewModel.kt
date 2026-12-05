@@ -5,18 +5,24 @@ import androidx.lifecycle.viewModelScope
 import app.jammes.boletim.domain.model.Agenda
 import app.jammes.boletim.domain.model.AtividadeDomain
 import app.jammes.boletim.domain.model.AvaliacaoDomain
+import app.jammes.boletim.domain.model.GradeHoraria
 import app.jammes.boletim.domain.model.RegraAvaliacaoDomain
 import app.jammes.boletim.domain.repository.AtividadeRepository
 import app.jammes.boletim.domain.repository.AvaliacaoRepository
 import app.jammes.boletim.domain.repository.ContextoRepository
+import app.jammes.boletim.domain.repository.HorarioRepository
 import app.jammes.boletim.domain.usecase.ObterAgenda
 import app.jammes.boletim.domain.usecase.PedirAvaliacaoNaLoja
 import app.jammes.boletim.presentation.ui.disciplina.PedidoNaLojaAoFechar
 import dagger.hilt.android.lifecycle.HiltViewModel
 import jakarta.inject.Inject
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -24,7 +30,8 @@ import kotlinx.coroutines.launch
 sealed interface AgendaUiState {
     data object Carregando : AgendaUiState
     data object SemDisciplinas : AgendaUiState
-    data class Pronta(val agenda: Agenda) : AgendaUiState
+    /** A [grade] de horários do ano vai junto: o agendar oferece a próxima aula da matéria. */
+    data class Pronta(val agenda: Agenda, val grade: GradeHoraria = GradeHoraria()) : AgendaUiState
 }
 
 /**
@@ -37,13 +44,19 @@ class AgendaViewModel @Inject constructor(
     obterAgenda: ObterAgenda,
     private val avaliacaoRepo: AvaliacaoRepository,
     private val atividadeRepo: AtividadeRepository,
+    horarioRepo: HorarioRepository,
     pedirAvaliacaoNaLoja: PedirAvaliacaoNaLoja,
 ) : ViewModel() {
 
-    val state: StateFlow<AgendaUiState> = obterAgenda(contextoRepo.contexto.filterNotNull())
-        .map { agenda ->
-            if (agenda.disciplinas.isEmpty()) AgendaUiState.SemDisciplinas else AgendaUiState.Pronta(agenda)
-        }
+    private val contexto = contextoRepo.contexto.filterNotNull()
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val state: StateFlow<AgendaUiState> = combine(
+        obterAgenda(contexto),
+        contexto.map { it.anoLetivoId }.distinctUntilChanged().flatMapLatest(horarioRepo::observeGrade),
+    ) { agenda, grade ->
+        if (agenda.disciplinas.isEmpty()) AgendaUiState.SemDisciplinas else AgendaUiState.Pronta(agenda, grade)
+    }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), AgendaUiState.Carregando)
 
     // Uma nota boa lançada pela agenda também pode trazer o pedido de avaliação na loja, como no detalhe

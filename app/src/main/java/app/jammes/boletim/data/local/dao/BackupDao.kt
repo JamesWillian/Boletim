@@ -6,9 +6,11 @@ import androidx.room.Query
 import app.jammes.boletim.data.local.entity.AlunoEntity
 import app.jammes.boletim.data.local.entity.AnoLetivoEntity
 import app.jammes.boletim.data.local.entity.AtividadeEntity
+import app.jammes.boletim.data.local.entity.AulaEntity
 import app.jammes.boletim.data.local.entity.AvaliacaoEntity
 import app.jammes.boletim.data.local.entity.DisciplinaEntity
 import app.jammes.boletim.data.local.entity.FaltaEntity
+import app.jammes.boletim.data.local.entity.HorarioEntity
 import app.jammes.boletim.data.local.entity.MateriaEntity
 import app.jammes.boletim.data.local.entity.PeriodoEntity
 import app.jammes.boletim.data.local.entity.RegraAvaliacaoEntity
@@ -47,7 +49,19 @@ interface BackupDao {
     @Query("SELECT * FROM atividade ORDER BY id")
     suspend fun atividades(): List<AtividadeEntity>
 
+    @Query("SELECT * FROM horario ORDER BY id")
+    suspend fun horarios(): List<HorarioEntity>
+
+    @Query("SELECT * FROM aula ORDER BY id")
+    suspend fun aulas(): List<AulaEntity>
+
     // Apagar vai dos filhos para os pais: a matéria de uma disciplina não sai antes dela (RESTRICT)
+
+    @Query("DELETE FROM aula")
+    suspend fun apagarAulas()
+
+    @Query("DELETE FROM horario")
+    suspend fun apagarHorarios()
 
     @Query("DELETE FROM atividade")
     suspend fun apagarAtividades()
@@ -105,4 +119,10 @@ interface BackupDao {
 
     @Insert
     suspend fun inserirAtividades(atividades: List<AtividadeEntity>)
+
+    @Insert
+    suspend fun inserirHorarios(horarios: List<HorarioEntity>)
+
+    @Insert
+    suspend fun inserirAulas(aulas: List<AulaEntity>)
 }

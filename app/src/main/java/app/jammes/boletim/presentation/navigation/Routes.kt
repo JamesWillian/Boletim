@@ -11,7 +11,8 @@ import kotlinx.serialization.Serializable
  * │   ├── Geral                BoletimScreen                           │ as seções da barra de baixo (Secao):
  * │   └── Disciplina(id)       DisciplinaDetailScreen                  │ a agenda e os horários abrem por
  * ├── Agenda                   AgendaScreen, COM as abas, que filtram  │ cima do Boletim, um de cada vez
- * ├── Horarios                 HorariosScreen                          ┘
+ * ├── Horarios                 HorariosScreen, COM as abas, que filtram┘
+ * ├── EditarHorario            EditarHorarioScreen       a edição da grade, aberta pelos horários: COM as abas, de paleta
  * ├── Materia                  MateriaScreen           ┐ telas SEM as abas; o cadastro de matérias, aberta pelo perfil
  * ├── AnoLetivo                AnoLetivoScreen         │
  * ├── EditarDisciplina(id)     EditarDisciplinaScreen  │ aberta pelo Editar do detalhe
@@ -49,8 +50,14 @@ object Routes {
     /** As avaliações e as atividades por dia, semana ou mês; as abas da lateral filtram a matéria. */
     @Serializable data object Agenda
 
-    /** Os horários das aulas. Ainda por fazer: por enquanto, só o aviso de que vem aí. */
+    /** A grade de horários das aulas, por dia ou por semana; as abas da lateral filtram a matéria. */
     @Serializable data object Horarios
+
+    /**
+     * A edição da grade. O [pincel] é a matéria que já vem escolhida (a da aba aberta nos horários); com
+     * [montar], a edição abre com a folha dos horários do turno, para montar a grade do zero.
+     */
+    @Serializable data class EditarHorario(val pincel: Long? = null, val montar: Boolean = false)
 
     @Serializable data object Materia
     @Serializable data object AnoLetivo

@@ -12,6 +12,7 @@ import app.jammes.boletim.data.local.dao.AvaliacaoDao
 import app.jammes.boletim.data.local.dao.BackupDao
 import app.jammes.boletim.data.local.dao.DisciplinaDao
 import app.jammes.boletim.data.local.dao.FaltaDao
+import app.jammes.boletim.data.local.dao.HorarioDao
 import app.jammes.boletim.data.local.dao.MateriaDao
 import app.jammes.boletim.data.local.dao.NotificacaoDao
 import app.jammes.boletim.data.local.dao.PeriodoDao
@@ -19,9 +20,11 @@ import app.jammes.boletim.data.local.dao.RegraAvaliacaoDao
 import app.jammes.boletim.data.local.entity.AlunoEntity
 import app.jammes.boletim.data.local.entity.AnoLetivoEntity
 import app.jammes.boletim.data.local.entity.AtividadeEntity
+import app.jammes.boletim.data.local.entity.AulaEntity
 import app.jammes.boletim.data.local.entity.AvaliacaoEntity
 import app.jammes.boletim.data.local.entity.DisciplinaEntity
 import app.jammes.boletim.data.local.entity.FaltaEntity
+import app.jammes.boletim.data.local.entity.HorarioEntity
 import app.jammes.boletim.data.local.entity.MateriaEntity
 import app.jammes.boletim.data.local.entity.NotificacaoEntity
 import app.jammes.boletim.data.local.entity.PeriodoEntity
@@ -53,13 +56,17 @@ import app.jammes.boletim.data.mapper.Converters
         PeriodoEntity::class,
         RegraAvaliacaoEntity::class,
         NotificacaoEntity::class,
-        AtividadeEntity::class
+        AtividadeEntity::class,
+        HorarioEntity::class,
+        AulaEntity::class
     ],
     // 1: a primeira com o schema exportado
     // 2: a descrição da avaliação e a tabela das atividades da agenda
-    version = 2,
+    // 3: as tabelas da grade de horários das aulas
+    version = 3,
     autoMigrations = [
         AutoMigration(from = 1, to = 2), // só coluna e tabela novas: o Room deduz sozinho
+        AutoMigration(from = 2, to = 3), // só tabelas novas
     ],
     exportSchema = true
 )
@@ -77,6 +84,7 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun backupDao() : BackupDao
     abstract fun notificacaoDao() : NotificacaoDao
     abstract fun atividadeDao() : AtividadeDao
+    abstract fun horarioDao() : HorarioDao
 
     companion object {
 

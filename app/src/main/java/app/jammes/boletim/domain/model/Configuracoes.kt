@@ -11,6 +11,7 @@ data class Configuracoes(
     val estiloDasAbas: EstiloDasAbas = EstiloDasAbas.ICONES_E_DESCRICAO,
     val disposicaoDoBoletim: DisposicaoDoBoletim = DisposicaoDoBoletim.DUAS_COLUNAS,
     val visaoDaAgenda: VisaoDaAgenda = VisaoDaAgenda.DIA,
+    val visaoDosHorarios: VisaoDosHorarios = VisaoDosHorarios.SEMANA,
     val backupAutomatico: Boolean = true, // o Auto Backup do Android, na conta Google do aparelho
     val notificacoesAtivas: Boolean = true, // desligadas, nenhum aviso chega; os horários ficam guardados
     val horariosDasNotificacoes: List<LocalTime> = HORARIOS_PADRAO, // em ordem, de 1 a MAXIMO_DE_HORARIOS
@@ -27,3 +28,6 @@ enum class DisposicaoDoBoletim { DUAS_COLUNAS, UMA_COLUNA }
 
 /** O que a agenda mostra de cada vez: um dia, a semana ou o mês. Abre na última escolhida. */
 enum class VisaoDaAgenda { DIA, SEMANA, MES }
+
+/** O que os horários mostram: as aulas de um dia, em lista, ou a grade da semana. Abrem na última escolhida. */
+enum class VisaoDosHorarios { DIA, SEMANA }

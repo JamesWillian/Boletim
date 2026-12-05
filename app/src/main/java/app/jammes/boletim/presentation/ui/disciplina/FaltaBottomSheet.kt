@@ -80,6 +80,10 @@ import java.time.LocalDate
  *
  * Cada dia tem um lançamento só: um dia que já está em [faltasLancadas] não pode ser lançado de
  * novo. Para mudar a quantidade dele, edita-se o lançamento que já existe.
+ *
+ * Com a grade de horários ([aulasPelaGrade], as aulas da disciplina numa data), embaixo da quantidade
+ * aparece quantas aulas o dia tem; numa falta nova, a quantidade acompanha o dia escolhido até ser
+ * mudada à mão.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -91,6 +95,7 @@ fun FaltaBottomSheet(
     onDismiss: () -> Unit,
     onSalvar: (FaltaDomain) -> Unit,
     onExcluir: () -> Unit,
+    aulasPelaGrade: ((LocalDate) -> Int)? = null,
 ) {
     val nova = falta.id == 0L
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
@@ -99,6 +104,8 @@ fun FaltaBottomSheet(
     // rememberSaveable: o que já foi escolhido sobrevive a girar a tela
     var data by rememberSaveable { mutableStateOf(falta.data) }
     var quantidade by rememberSaveable { mutableIntStateOf(falta.qtdAulas) }
+    // Numa falta nova, a quantidade segue as aulas do dia pela grade, até ser mudada à mão
+    var quantidadeEscolhida by rememberSaveable { mutableStateOf(!nova) }
     var escolhendoData by rememberSaveable { mutableStateOf(false) }
     var confirmandoExclusao by rememberSaveable { mutableStateOf(false) }
 
@@ -189,10 +196,23 @@ fun FaltaBottomSheet(
                 modifier = Modifier.fillMaxWidth()
             )
 
-            SeletorDeQuantidade(
-                quantidade = quantidade,
-                onMudar = { quantidade = it },
-            )
+            Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
+                SeletorDeQuantidade(
+                    quantidade = quantidade,
+                    onMudar = {
+                        quantidade = it
+                        quantidadeEscolhida = true
+                    },
+                )
+                if (aulasPelaGrade != null) {
+                    Text(
+                        text = aulasDoDiaPelaGrade(aulasPelaGrade(data)),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(top = 4.dp),
+                    )
+                }
+            }
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -231,7 +251,12 @@ fun FaltaBottomSheet(
             confirmButton = {
                 TextButton(
                     onClick = {
-                        calendario.selectedDateMillis?.let { data = millisUtcParaData(it) }
+                        calendario.selectedDateMillis?.let {
+                            data = millisUtcParaData(it)
+                            if (!quantidadeEscolhida && aulasPelaGrade != null) {
+                                quantidade = aulasPelaGrade(data).coerceIn(1, MAX_FALTAS_NO_DIA)
+                            }
+                        }
                         escolhendoData = false
                     },
                     // Digitando, uma data fora dos períodos deixa o calendário sem dia escolhido
@@ -343,6 +368,13 @@ private fun SeletorDeQuantidade(
 
 // Nenhum dia tem tantas aulas de uma disciplina: o limite só evita um número sem sentido
 private const val MAX_FALTAS_NO_DIA = 10
+
+/** "Pela grade, 2 aulas nesse dia", ou que a grade não tem aula da disciplina nele. */
+internal fun aulasDoDiaPelaGrade(aulas: Int): String = when (aulas) {
+    0 -> "Pela grade, não tem aula nesse dia"
+    1 -> "Pela grade, 1 aula nesse dia"
+    else -> "Pela grade, $aulas aulas nesse dia"
+}
 
 /** O calendário só deixa tocar nos dias de [intervalo] (sem ele, em qualquer um). */
 private class DiasDoIntervalo(private val intervalo: ClosedRange<LocalDate>?) : SelectableDates {

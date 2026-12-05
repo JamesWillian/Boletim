@@ -45,6 +45,7 @@ import app.jammes.boletim.domain.model.AtividadeDomain
 import app.jammes.boletim.domain.model.DisciplinaDomain
 import app.jammes.boletim.domain.model.PeriodoDomain
 import app.jammes.boletim.presentation.ui.components.AcaoDeGravar
+import app.jammes.boletim.presentation.ui.components.AtalhoDaData
 import app.jammes.boletim.presentation.ui.components.AcompanharAoAbrir
 import app.jammes.boletim.presentation.ui.components.BarraDeGravar
 import app.jammes.boletim.presentation.ui.components.CabecalhoDaFolha
@@ -117,6 +118,7 @@ internal fun ColumnScope.FormularioDaAtividade(
     onExcluir: () -> Unit,
     titulo: String = if (atividade.id == 0L) "Nova atividade" else "Editar atividade",
     topo: @Composable ColumnScope.() -> Unit = {},
+    atalhoDaData: AtalhoDaData? = null,
 ) {
     val nova = atividade.id == 0L
     val haptico = LocalHapticFeedback.current
@@ -198,6 +200,7 @@ internal fun ColumnScope.FormularioDaAtividade(
                     onFormulario(formulario.copy(data = dia))
                     abrir(null)
                 },
+                atalho = atalhoDaData,
             )
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
             LinhaDaDescricao(

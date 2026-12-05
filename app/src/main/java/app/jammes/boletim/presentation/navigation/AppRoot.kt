@@ -66,10 +66,12 @@ fun AppRoot(onTelaAberta: (String) -> Unit) {
                 siglas = siglas,
                 estiloDasAbas = (configuracoes ?: Configuracoes()).estiloDasAbas,
                 visaoDaAgenda = (configuracoes ?: Configuracoes()).visaoDaAgenda,
+                visaoDosHorarios = (configuracoes ?: Configuracoes()).visaoDosHorarios,
                 temNotificacoesNovas = temNotificacoesNovas,
                 irParaNotificacoes = contextoVm.irParaNotificacoes,
                 onSelecionarPeriodo = { periodo -> contextoVm.trocarPeriodo(periodo?.id) },
                 onEscolherVisaoDaAgenda = configuracoesVm::escolherVisaoDaAgenda,
+                onEscolherVisaoDosHorarios = configuracoesVm::escolherVisaoDosHorarios,
                 onTelaAberta = onTelaAberta,
             )
         }

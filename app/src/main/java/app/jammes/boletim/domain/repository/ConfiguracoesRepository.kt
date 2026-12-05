@@ -3,6 +3,7 @@ package app.jammes.boletim.domain.repository
 import app.jammes.boletim.domain.model.Configuracoes
 import app.jammes.boletim.domain.model.DisposicaoDoBoletim
 import app.jammes.boletim.domain.model.VisaoDaAgenda
+import app.jammes.boletim.domain.model.VisaoDosHorarios
 import app.jammes.boletim.domain.model.EstiloDasAbas
 import app.jammes.boletim.domain.model.Tema
 import kotlinx.coroutines.flow.Flow
@@ -24,6 +25,8 @@ interface ConfiguracoesRepository {
     suspend fun salvarDisposicaoDoBoletim(disposicao: DisposicaoDoBoletim)
 
     suspend fun salvarVisaoDaAgenda(visao: VisaoDaAgenda)
+
+    suspend fun salvarVisaoDosHorarios(visao: VisaoDosHorarios)
 
     suspend fun salvarBackupAutomatico(ligado: Boolean)
 
