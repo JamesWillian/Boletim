@@ -26,6 +26,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.ViewModelStoreOwner
@@ -37,8 +38,10 @@ import app.jammes.boletim.domain.model.ItemDaAgenda
 import app.jammes.boletim.domain.model.VisaoDaAgenda
 import app.jammes.boletim.domain.model.daDisciplina
 import app.jammes.boletim.presentation.ui.components.CarregandoDiscreto
+import app.jammes.boletim.presentation.ui.components.ConviteParaAvaliarDialog
 import app.jammes.boletim.presentation.ui.components.EstadoVazio
 import app.jammes.boletim.presentation.ui.components.LocalEspacoDaBarraDeNavegacao
+import app.jammes.boletim.presentation.ui.components.abrirPaginaNaLoja
 import app.jammes.boletim.presentation.ui.configuracoes.ConfiguracoesViewModel
 import app.jammes.boletim.presentation.ui.disciplina.AvaliacaoBottomSheet
 import java.io.Serializable
@@ -62,6 +65,7 @@ fun AgendaScreen(
     configuracoesViewModel: ConfiguracoesViewModel = hiltViewModel(LocalActivity.current as ViewModelStoreOwner),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val conviteAberto by viewModel.conviteAberto.collectAsStateWithLifecycle()
     val configuracoes by configuracoesViewModel.configuracoes.collectAsStateWithLifecycle()
     val visao = (configuracoes ?: Configuracoes()).visaoDaAgenda
     val hoje = remember { LocalDate.now() }
@@ -69,6 +73,7 @@ fun AgendaScreen(
     var dia by rememberSaveable { mutableStateOf(hoje) }
     var folha by rememberSaveable { mutableStateOf<FolhaDaAgenda?>(null) }
     val haptico = LocalHapticFeedback.current
+    val contexto = LocalContext.current
 
     val pronta = (state as? AgendaUiState.Pronta)?.agenda
     // Só dá para agendar numa matéria que ainda aceita lançamentos
@@ -150,6 +155,17 @@ fun AgendaScreen(
                     viewModel = viewModel,
                     onGravou = { haptico.performHapticFeedback(HapticFeedbackType.Confirm) },
                 )
+
+                // O convite para avaliar o app espera a folha descer: abre com a nota nova já na agenda
+                if (conviteAberto && folha == null) {
+                    ConviteParaAvaliarDialog(
+                        onAvaliar = {
+                            viewModel.avaliarNaLoja()
+                            abrirPaginaNaLoja(contexto)
+                        },
+                        onAgoraNao = viewModel::conviteRecusado,
+                    )
+                }
             }
         }
     }

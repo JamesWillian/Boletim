@@ -104,7 +104,6 @@ dependencies {
     implementation(libs.hilt.navigation.compose)
 
     implementation(libs.billing.ktx)
-    implementation(libs.play.review.ktx)
 
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.crashlytics)

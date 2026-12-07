@@ -1,35 +1,44 @@
 package app.jammes.boletim.domain.usecase
 
+import app.jammes.boletim.domain.model.RespostasAoConvite
 import app.jammes.boletim.domain.repository.AvaliacaoNaLoja
 import app.jammes.boletim.domain.repository.AvaliacaoRepository
 import jakarta.inject.Inject
 import java.time.LocalDate
 
-/** Quantas notas lançadas, somando todas as matérias, até o app pedir a avaliação na loja. */
-internal const val NOTAS_ANTES_DO_PEDIDO = 5
-
-/** Quanto tempo depois de um pedido ele pode se repetir: o app não sabe se a pessoa avaliou. */
-internal const val MESES_ENTRE_PEDIDOS = 4L
-
-/** Se a pessoa já lançou notas o bastante para opinar e o último pedido não foi há pouco tempo. */
-internal fun podePedirAvaliacaoNaLoja(notasLancadas: Int, ultimoPedido: LocalDate?, hoje: LocalDate): Boolean =
-    notasLancadas >= NOTAS_ANTES_DO_PEDIDO &&
-        (ultimoPedido == null || !hoje.isBefore(ultimoPedido.plusMonths(MESES_ENTRE_PEDIDOS)))
+/** Quantas notas lançadas, somando todas as matérias, até o primeiro convite para avaliar o app. */
+internal const val NOTAS_ANTES_DO_CONVITE = 5
 
 /**
- * Mostra o cartão de avaliação da loja, se já for a hora. Só guarda o dia quando a loja atendeu: sem
- * resposta dela, a próxima nota tenta de novo.
+ * Quantos dias o convite espera depois de cada "Agora não": 15 depois do primeiro, 60 depois do
+ * segundo e 120 do terceiro em diante.
  */
-class PedirAvaliacaoNaLoja @Inject constructor(
+internal val DIAS_DE_ESPERA_DEPOIS_DA_RECUSA = listOf(15L, 60L, 120L)
+
+/**
+ * Se a pessoa já lançou notas o bastante para opinar, ainda não aceitou o convite e a espera depois
+ * da última recusa já passou.
+ */
+internal fun podeConvidarParaAvaliar(notasLancadas: Int, respostas: RespostasAoConvite, hoje: LocalDate): Boolean {
+    if (notasLancadas < NOTAS_ANTES_DO_CONVITE || respostas.aceitou) return false
+    val ultimaRecusa = respostas.ultimaRecusa ?: return true
+    val espera = DIAS_DE_ESPERA_DEPOIS_DA_RECUSA.getOrElse(respostas.recusas - 1) { DIAS_DE_ESPERA_DEPOIS_DA_RECUSA.last() }
+    // Com o relógio do aparelho atrasado, hoje fica antes da recusa e o convite continua esperando
+    return !hoje.isBefore(ultimaRecusa.plusDays(espera))
+}
+
+/**
+ * O convite do app para avaliar o Boletim na loja. Quem toca em Avaliar vai para a página do app na
+ * loja e não é convidado de novo; "Agora não" adia o próximo convite.
+ */
+class ConviteParaAvaliar @Inject constructor(
     private val avaliacaoRepository: AvaliacaoRepository,
     private val avaliacaoNaLoja: AvaliacaoNaLoja,
 ) {
-    suspend operator fun invoke(hoje: LocalDate = LocalDate.now()) {
-        val pode = podePedirAvaliacaoNaLoja(
-            notasLancadas = avaliacaoRepository.contarComNota(),
-            ultimoPedido = avaliacaoNaLoja.ultimoPedido(),
-            hoje = hoje,
-        )
-        if (pode && avaliacaoNaLoja.mostrarCartao()) avaliacaoNaLoja.salvarUltimoPedido(hoje)
-    }
+    suspend fun deveConvidar(hoje: LocalDate = LocalDate.now()): Boolean =
+        podeConvidarParaAvaliar(avaliacaoRepository.contarComNota(), avaliacaoNaLoja.respostas(), hoje)
+
+    suspend fun aceitar() = avaliacaoNaLoja.aceitou()
+
+    suspend fun recusar(hoje: LocalDate = LocalDate.now()) = avaliacaoNaLoja.recusou(hoje)
 }

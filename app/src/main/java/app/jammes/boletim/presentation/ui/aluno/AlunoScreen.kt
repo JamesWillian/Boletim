@@ -78,6 +78,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalUriHandler
@@ -112,6 +113,7 @@ import app.jammes.boletim.presentation.ui.components.DURACAO_SAIDA
 import app.jammes.boletim.presentation.ui.components.DURACAO_TRANSICAO
 import app.jammes.boletim.presentation.ui.components.EstadoVazio
 import app.jammes.boletim.presentation.ui.components.SeloDisciplina
+import app.jammes.boletim.presentation.ui.components.abrirPaginaNaLoja
 import app.jammes.boletim.presentation.ui.components.descricaoDoAno
 import app.jammes.boletim.presentation.ui.plano.EtiquetaPro
 import app.jammes.boletim.presentation.ui.plano.FolhaDoPro
@@ -156,6 +158,7 @@ fun AlunoScreen(
     // rememberSaveable: aberta, a folha do Pro volta depois de girar a tela
     var folhaDoPro by rememberSaveable { mutableStateOf(false) }
     val haptico = LocalHapticFeedback.current
+    val contexto = LocalContext.current
     // O detector de toque do fundo não reinicia: assim ele chama sempre o onFechar atual
     val fechar by rememberUpdatedState(onFechar)
 
@@ -249,6 +252,10 @@ fun AlunoScreen(
                         onMaterias = onMaterias,
                         onBackup = onBackup,
                         onConfiguracoes = onConfiguracoes,
+                        onAvaliarApp = {
+                            viewModel.avaliouNaLoja()
+                            abrirPaginaNaLoja(contexto)
+                        },
                     )
                 }
             }
@@ -312,6 +319,7 @@ private fun PaginasDoPerfil(
     onMaterias: () -> Unit,
     onBackup: () -> Unit,
     onConfiguracoes: () -> Unit,
+    onAvaliarApp: () -> Unit,
 ) {
     AnimatedContent(
         targetState = pagina,
@@ -343,6 +351,7 @@ private fun PaginasDoPerfil(
                 onMaterias = onMaterias,
                 onBackup = onBackup,
                 onConfiguracoes = onConfiguracoes,
+                onAvaliarApp = onAvaliarApp,
             )
             Pagina.EditarAluno -> PaginaEditarAluno(
                 aluno = perfil.aluno,
@@ -393,6 +402,7 @@ private fun PaginaInicio(
     onMaterias: () -> Unit,
     onBackup: () -> Unit,
     onConfiguracoes: () -> Unit,
+    onAvaliarApp: () -> Unit,
 ) {
     Column(Modifier.padding(bottom = Espacos.m)) {
         // A mesma linha do card de identificação, com o fechar no lugar do calendário
@@ -488,7 +498,7 @@ private fun PaginaInicio(
                     onClick = onMaterias,
                 ) { Selo(Icons.AutoMirrored.Outlined.LibraryBooks) }
             }
-            // runCatching nos toques daqui: sem navegador no aparelho, não fazem nada em vez de fechar o app
+            // runCatching no link da política: sem navegador no aparelho, não faz nada em vez de fechar o app
             val uriHandler = LocalUriHandler.current
             Cartao {
                 LinhaQueAbre(
@@ -506,7 +516,7 @@ private fun PaginaInicio(
                 LinhaQueAbre(
                     titulo = "Avaliar o app",
                     rotuloDoClique = "Avaliar o app na Play Store",
-                    onClick = { runCatching { uriHandler.openUri(URL_DA_LOJA) } },
+                    onClick = onAvaliarApp,
                     // Este sai do app: o ícone de abrir fora, no lugar da seta
                     fim = {
                         Icon(
@@ -569,9 +579,6 @@ private fun GrupoQueAbre(
 private val RECUO_DAS_OPCOES = 18.dp
 
 private const val URL_PRIVACIDADE = "https://jameswillian.github.io/Boletim/privacidade/"
-
-// O id escrito aqui, e não o packageName: na variante "minificado" ele termina em .min
-private const val URL_DA_LOJA = "https://play.google.com/store/apps/details?id=app.jammes.boletim"
 
 /** O fim de uma linha que abre a folha do Pro: a etiqueta no lugar da seta. null deixa a seta. */
 private fun etiquetaSe(soNoPro: Boolean): (@Composable () -> Unit)? =

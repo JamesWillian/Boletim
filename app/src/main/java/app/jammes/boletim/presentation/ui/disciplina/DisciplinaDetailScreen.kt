@@ -59,6 +59,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontWeight
@@ -87,12 +88,14 @@ import app.jammes.boletim.presentation.ui.boletim.outraMedia
 import app.jammes.boletim.presentation.ui.components.CarregandoDiscreto
 import app.jammes.boletim.presentation.ui.components.ChaveTracejada
 import app.jammes.boletim.presentation.ui.components.ChavesCompartilhadas
+import app.jammes.boletim.presentation.ui.components.ConviteParaAvaliarDialog
 import app.jammes.boletim.presentation.ui.components.EstadoVazio
 import app.jammes.boletim.presentation.ui.components.GrupoEmCartao
 import app.jammes.boletim.presentation.ui.components.LocalEspacoDaBarraDeNavegacao
 import app.jammes.boletim.presentation.ui.components.PilulaAgendada
 import app.jammes.boletim.presentation.ui.components.SeloDisciplina
 import app.jammes.boletim.presentation.ui.components.SeloDoTipo
+import app.jammes.boletim.presentation.ui.components.abrirPaginaNaLoja
 import app.jammes.boletim.presentation.ui.components.elementoCompartilhado
 import app.jammes.boletim.presentation.ui.components.limitesCompartilhados
 import app.jammes.boletim.presentation.ui.theme.CoresDisciplina
@@ -111,6 +114,7 @@ fun DisciplinaDetailScreen(
 
     val state by viewModel.state.collectAsStateWithLifecycle()
     val grade by viewModel.grade.collectAsStateWithLifecycle()
+    val conviteAberto by viewModel.conviteAberto.collectAsStateWithLifecycle()
 
     // A lista aberta embaixo do resumo. Sobrevive a girar a tela, como o formulário. Um aviso de faltas
     // abre a tela já na aba delas
@@ -127,6 +131,7 @@ fun DisciplinaDetailScreen(
     var dialogo by rememberSaveable { mutableStateOf<DialogoDoFechamento?>(null) }
 
     val haptico = LocalHapticFeedback.current
+    val contexto = LocalContext.current
     val scope = rememberCoroutineScope()
     val listState = rememberLazyListState()
     // O botão mostra o texto no topo da lista e encolhe para só o "+" quando a lista rola
@@ -360,7 +365,16 @@ fun DisciplinaDetailScreen(
                             },
                             onCancelar = fecharDialogo,
                         )
-                        null -> Unit
+                        // O convite para avaliar o app também espera: abre com a nota nova já na tela
+                        null -> if (conviteAberto) {
+                            ConviteParaAvaliarDialog(
+                                onAvaliar = {
+                                    viewModel.avaliarNaLoja()
+                                    abrirPaginaNaLoja(contexto)
+                                },
+                                onAgoraNao = viewModel::conviteRecusado,
+                            )
+                        }
                     }
                 }
             }
