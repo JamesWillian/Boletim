@@ -1,21 +1,19 @@
 package app.jammes.boletim.domain.repository
 
+import app.jammes.boletim.domain.model.RespostasAoConvite
 import java.time.LocalDate
 
 /**
- * O pedido para a pessoa avaliar o app na loja. O cartão é da loja, e é ela quem decide se ele
- * aparece: pode não mostrar nada, sem avisar, e nunca conta se a pessoa avaliou.
+ * O que a pessoa respondeu ao convite do app para avaliar o Boletim na loja. A avaliação em si é feita
+ * na página do app na loja, e o app nunca sabe se ela aconteceu.
  */
 interface AvaliacaoNaLoja {
 
-    /** O dia do último pedido; null se o app nunca pediu. */
-    suspend fun ultimoPedido(): LocalDate?
+    suspend fun respostas(): RespostasAoConvite
 
-    suspend fun salvarUltimoPedido(dia: LocalDate)
+    /** A pessoa tocou em Avaliar: o convite não volta. */
+    suspend fun aceitou()
 
-    /**
-     * Pede o cartão à loja e espera ele fechar. false: a loja não respondeu, ou o app saiu da tela
-     * enquanto isso. O pedido não aconteceu, então vale tentar de novo depois.
-     */
-    suspend fun mostrarCartao(): Boolean
+    /** A pessoa disse "Agora não", ou fechou o convite sem escolher. */
+    suspend fun recusou(dia: LocalDate)
 }

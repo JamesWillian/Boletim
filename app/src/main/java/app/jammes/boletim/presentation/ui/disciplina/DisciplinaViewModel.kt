@@ -18,8 +18,8 @@ import app.jammes.boletim.domain.repository.ContextoRepository
 import app.jammes.boletim.domain.repository.DisciplinaRepository
 import app.jammes.boletim.domain.repository.FaltaRepository
 import app.jammes.boletim.domain.repository.HorarioRepository
+import app.jammes.boletim.domain.usecase.ConviteParaAvaliar
 import app.jammes.boletim.domain.usecase.ObterDisciplinaDetalhe
-import app.jammes.boletim.domain.usecase.PedirAvaliacaoNaLoja
 import app.jammes.boletim.presentation.navigation.Routes
 import dagger.hilt.android.lifecycle.HiltViewModel
 import jakarta.inject.Inject
@@ -50,7 +50,7 @@ class DisciplinaViewModel @Inject constructor(
     private val faltaRepo: FaltaRepository,
     private val disciplinaRepo: DisciplinaRepository,
     horarioRepo: HorarioRepository,
-    pedirAvaliacaoNaLoja: PedirAvaliacaoNaLoja,
+    conviteParaAvaliar: ConviteParaAvaliar,
 ): ViewModel() {
 
     // Argumentos da rota que abriu a tela. Cada disciplina aberta ganha seu próprio ViewModel,
@@ -110,7 +110,10 @@ class DisciplinaViewModel @Inject constructor(
         )
     }
 
-    private val pedidoNaLoja = PedidoNaLojaAoFechar(viewModelScope, pedirAvaliacaoNaLoja)
+    private val conviteAoFechar = ConviteAoFechar(viewModelScope, conviteParaAvaliar)
+
+    /** Se o convite para avaliar o app na loja está aberto. */
+    val conviteAberto: StateFlow<Boolean> = conviteAoFechar.aberto
 
     /**
      * Grava a avaliação. A final é do ano: gravada com a tela num período, a tela passa para o ano
@@ -123,11 +126,16 @@ class DisciplinaViewModel @Inject constructor(
             avaliacaoRepo.upsert(avaliacao)
             if (avaliacao.tipo == TipoAvaliacao.FINAL && numPeriodo) contextoRepo.selecionarPeriodo(null)
         }
-        pedidoNaLoja.gravando(avaliacao, detalhe?.regra, gravacao)
+        conviteAoFechar.gravando(avaliacao, detalhe?.regra, gravacao)
     }
 
-    /** O formulário da avaliação fechou: se for a hora, a loja mostra o cartão de avaliação do app. */
-    fun formularioDeAvaliacaoFechou() = pedidoNaLoja.formularioFechou()
+    /** O formulário da avaliação fechou: se for a hora, abre o convite para avaliar o app na loja. */
+    fun formularioDeAvaliacaoFechou() = conviteAoFechar.formularioFechou()
+
+    /** A pessoa aceitou o convite: a tela abre a página do app na loja. */
+    fun avaliarNaLoja() = conviteAoFechar.avaliar()
+
+    fun conviteRecusado() = conviteAoFechar.agoraNao()
 
     fun excluir(avaliacao: AvaliacaoDomain) {
         viewModelScope.launch {

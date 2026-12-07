@@ -13,6 +13,7 @@ import app.jammes.boletim.domain.model.podeCriarAluno
 import app.jammes.boletim.domain.repository.AlunoRepository
 import app.jammes.boletim.domain.repository.ContextoRepository
 import app.jammes.boletim.domain.repository.PlanoRepository
+import app.jammes.boletim.domain.usecase.ConviteParaAvaliar
 import app.jammes.boletim.domain.usecase.ExcluirAluno
 import app.jammes.boletim.domain.usecase.ObterPerfilAluno
 import app.jammes.boletim.domain.usecase.RenomearAluno
@@ -78,6 +79,7 @@ class AlunoViewModel @Inject constructor(
     obterPerfil: ObterPerfilAluno,
     private val renomearAluno: RenomearAluno,
     private val excluirAluno: ExcluirAluno,
+    private val conviteParaAvaliar: ConviteParaAvaliar,
 ): ViewModel() {
 
     val state: StateFlow<AlunoUiState> = combine(
@@ -131,6 +133,11 @@ class AlunoViewModel @Inject constructor(
     fun excluirAluno() {
         val aluno = alunoAberto() ?: return
         mudar(Mudanca.Excluiu) { excluirAluno(aluno) }
+    }
+
+    /** Quem foi avaliar o app pelo perfil não recebe mais o convite depois de uma nota. */
+    fun avaliouNaLoja() {
+        viewModelScope.launch { conviteParaAvaliar.aceitar() }
     }
 
     /** A tela já reagiu ao fim da mudança (voltou ao início): pode mudar de novo. */

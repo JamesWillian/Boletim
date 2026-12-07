@@ -1,7 +1,7 @@
 package app.jammes.boletim.di
 
 import app.jammes.boletim.data.billing.LojaGooglePlay
-import app.jammes.boletim.data.review.AvaliacaoNaGooglePlay
+import app.jammes.boletim.data.repository.AvaliacaoNaLojaImpl
 import app.jammes.boletim.domain.repository.AvaliacaoNaLoja
 import app.jammes.boletim.domain.repository.LojaDoPro
 import dagger.Binds
@@ -21,5 +21,5 @@ abstract class LojaModule {
 
     @Binds
     @Singleton
-    abstract fun bindAvaliacaoNaLoja(impl: AvaliacaoNaGooglePlay): AvaliacaoNaLoja
+    abstract fun bindAvaliacaoNaLoja(impl: AvaliacaoNaLojaImpl): AvaliacaoNaLoja
 }
