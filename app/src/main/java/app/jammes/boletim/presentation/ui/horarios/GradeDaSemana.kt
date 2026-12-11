@@ -28,7 +28,6 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
@@ -61,7 +60,6 @@ import app.jammes.boletim.presentation.ui.theme.Espacos
 import app.jammes.boletim.presentation.ui.theme.IconesDisciplina
 import java.time.DayOfWeek
 import java.time.LocalDate
-import java.time.LocalTime
 
 /** O que uma aula tem na agenda naquele dia: a bolinha cheia é avaliação; a vazada, atividade. */
 internal enum class MarcaDaAula { AVALIACAO, ATIVIDADE }
@@ -69,9 +67,8 @@ internal enum class MarcaDaAula { AVALIACAO, ATIVIDADE }
 /**
  * A grade da semana: os horários na coluna da esquerda, uma coluna por dia e as pausas atravessando a
  * grade inteira. Na visão da semana, as aulas seguidas da mesma matéria viram um bloco só (a aula
- * dupla), hoje fica destacado, a aula do momento ganha um anel e as de hoje que já passaram ficam
- * apagadas; com [foco] (a aba de uma matéria), só ela fica na cor. Tocar num dia ou numa aula chama
- * [onDia].
+ * dupla) e hoje fica destacado no alto da coluna; com [foco] (a aba de uma matéria), só ela fica na
+ * cor. Tocar num dia ou numa aula chama [onDia].
  *
  * Com [edicao], cada aula é uma casa (a dupla vira duas), a vaga mostra o "+" e tocar numa casa chama
  * [onCasa]; tocar no horário de uma linha ou numa pausa chama [onHorario], para mudar a hora. As aulas da
@@ -87,7 +84,6 @@ internal fun GradeDaSemana(
     modifier: Modifier = Modifier,
     datas: Map<DayOfWeek, LocalDate> = emptyMap(), // sem datas, só o dia da semana no alto
     hoje: LocalDate? = null,
-    agora: LocalTime? = null,
     foco: Long? = null,
     marcas: Map<Pair<DayOfWeek, Long>, MarcaDaAula> = emptyMap(), // (dia, disciplina) → marca
     edicao: Boolean = false,
@@ -115,8 +111,6 @@ internal fun GradeDaSemana(
                         dia = dia,
                         data = data,
                         ehHoje = data != null && data == hoje,
-                        // Em outro dia, nada passou nem está acontecendo: só hoje tem a hora de agora
-                        agora = agora?.takeIf { data != null && data == hoje },
                         disciplinas = disciplinas,
                         siglas = siglas,
                         foco = foco,
@@ -197,7 +191,6 @@ private fun ColunaDoDia(
     dia: DayOfWeek,
     data: LocalDate?,
     ehHoje: Boolean,
-    agora: LocalTime?,
     disciplinas: Map<Long, DisciplinaDomain>,
     siglas: Map<Long, String>,
     foco: Long?,
@@ -209,7 +202,6 @@ private fun ColunaDoDia(
     onCasa: ((Int, DayOfWeek) -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
-    val cores = MaterialTheme.colorScheme
     val blocos = remember(grade, dia, edicao) {
         // Na edição, cada aula é uma casa: a dupla vira duas, para dar para pintar uma só
         if (edicao) emptyMap() else grade.blocosDoDia(dia).associateBy { it.linhas.first }
@@ -218,9 +210,7 @@ private fun ColunaDoDia(
     val primeiraDeCada = remember(blocos) { blocos.values.groupBy { it.disciplinaId }.mapValues { (_, b) -> b.first().linhas.first } }
 
     Column(
-        modifier = modifier
-            .clip(MaterialTheme.shapes.small)
-            .then(if (ehHoje) Modifier.background(cores.primary.copy(alpha = 0.09f)) else Modifier),
+        modifier = modifier,
         verticalArrangement = Arrangement.spacedBy(VAO),
     ) {
         CabecalhoDoDia(dia, data, ehHoje, alturaDoTopo, onDia)
@@ -239,8 +229,6 @@ private fun ColunaDoDia(
                             sigla = siglas[bloco.disciplinaId],
                             quantas = bloco.quantas,
                             aparencia = aparencia(bloco.disciplinaId, foco),
-                            passou = agora != null && bloco.fim <= agora,
-                            emAndamento = agora != null && agora >= bloco.inicio && agora < bloco.fim,
                             marca = marcas[dia to bloco.disciplinaId]?.takeIf { primeiraDeCada[bloco.disciplinaId] == linha },
                             edicao = false,
                             doPincel = false,
@@ -257,8 +245,6 @@ private fun ColunaDoDia(
                             sigla = disciplinaId?.let { siglas[it] },
                             quantas = 1,
                             aparencia = Aparencia.NORMAL,
-                            passou = false,
-                            emAndamento = false,
                             marca = null,
                             edicao = edicao,
                             doPincel = disciplinaId != null && disciplinaId == pincel,
@@ -334,8 +320,6 @@ private fun CasaDaAula(
     sigla: String?,
     quantas: Int,
     aparencia: Aparencia,
-    passou: Boolean,
-    emAndamento: Boolean,
     marca: MarcaDaAula?,
     edicao: Boolean,
     doPincel: Boolean,
@@ -372,10 +356,8 @@ private fun CasaDaAula(
         modifier = Modifier
             .fillMaxWidth()
             .height(altura)
-            .then(if (passou) Modifier.alpha(0.5f) else Modifier)
             .clip(forma)
             .background(fundo)
-            .then(if (emAndamento) Modifier.border(2.dp, cores.primary, forma) else Modifier)
             .then(if (edicao) Modifier.border(LARGURA_DA_BORDA_DO_PINCEL, borda, forma) else Modifier)
             .then(if (edicao && disciplina == null) Modifier.tracejado(cores.outlineVariant, forma) else Modifier)
             .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)

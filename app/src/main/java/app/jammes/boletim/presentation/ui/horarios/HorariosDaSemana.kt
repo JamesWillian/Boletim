@@ -119,7 +119,6 @@ internal fun HorariosDaSemana(
                     etapa = horarios.etapa,
                     datas = datas,
                     hoje = hoje,
-                    agora = agora.toLocalTime(),
                     foco = filtro?.id,
                     marcas = marcas,
                     onDia = { diaDaSemana -> datas[diaDaSemana]?.let(onAbrirDia) },

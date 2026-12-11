@@ -35,8 +35,8 @@ private val OPCOES_DA_VISAO = VisaoDosHorarios.entries.map { visao ->
 }
 
 /**
- * A data e a hora de agora, que muda na virada de cada minuto: a grade marca a aula do momento e apaga
- * as que já passaram, sem contar os minutos na tela.
+ * A data e a hora de agora, que muda na virada de cada minuto: o card da matéria acompanha a próxima
+ * aula e as aulas já dadas, sem contar os minutos na tela.
  */
 @Composable
 internal fun rememberAgora(): LocalDateTime {

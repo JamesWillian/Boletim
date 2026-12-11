@@ -63,9 +63,6 @@ import java.time.LocalDateTime
  * O dia: as aulas, de cima para baixo, com a hora, o professor e o que a agenda tem para aquela matéria
  * naquele dia; as pausas entre elas. As setas trocam para o dia de aula anterior e o próximo. Num dia
  * que já chegou, o Registrar falta lança as faltas do dia de uma vez.
- *
- * A aula do momento fica só levemente marcada, e as de hoje que já passaram, apagadas: sem contador,
- * para os horários não chamarem o celular no meio da aula.
  */
 @Composable
 internal fun HorariosDoDia(
@@ -116,8 +113,6 @@ internal fun HorariosDoDia(
                         disciplinas = disciplinas,
                         itens = itens,
                         horarios = horarios,
-                        hoje = dia == hoje,
-                        agora = agora,
                     )
                 }
             }
@@ -195,8 +190,6 @@ internal fun AulasDaMateriaNaSemana(
                             },
                             subtitulo = listOfNotNull(numerosDasAulas(bloco.numeros), disciplina.professor?.takeIf { it.isNotBlank() }).joinToString(" · "),
                             itens = itens.filter { it.data == data },
-                            passou = data < hoje || (ehHoje && bloco.fim <= agora.toLocalTime()),
-                            emAndamento = ehHoje && agora.toLocalTime() >= bloco.inicio && agora.toLocalTime() < bloco.fim,
                             semAula = !disciplina.temAulaEm(data, horarios.periodos),
                         )
                     }
@@ -214,8 +207,6 @@ private fun LinhasDoDia(
     disciplinas: Map<Long, DisciplinaDomain>,
     itens: List<ItemDaAgenda>,
     horarios: Horarios,
-    hoje: Boolean,
-    agora: LocalDateTime,
 ) {
     val primeira = blocos.first().linhas.first
     val ultima = blocos.last().linhas.last
@@ -235,8 +226,6 @@ private fun LinhasDoDia(
                 titulo = buildAnnotatedString { append(disciplina.nome) },
                 subtitulo = listOfNotNull(numerosDasAulas(bloco.numeros), disciplina.professor?.takeIf { it.isNotBlank() }).joinToString(" · "),
                 itens = itens.filter { it.disciplina.id == bloco.disciplinaId },
-                passou = hoje && bloco.fim <= agora.toLocalTime(),
-                emAndamento = hoje && agora.toLocalTime() >= bloco.inicio && agora.toLocalTime() < bloco.fim,
                 semAula = false,
             )
         } else {
@@ -256,17 +245,14 @@ private fun LinhaDaAula(
     titulo: androidx.compose.ui.text.AnnotatedString,
     subtitulo: String,
     itens: List<ItemDaAgenda>,
-    passou: Boolean,
-    emAndamento: Boolean,
     semAula: Boolean,
 ) {
     val cores = MaterialTheme.colorScheme
     val cor = CoresDisciplina.de(disciplina.cor)
-    val apagado = if (passou || semAula) 0.5f else 1f
+    val apagado = if (semAula) 0.5f else 1f
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .then(if (emAndamento) Modifier.background(cores.primary.copy(alpha = 0.07f)) else Modifier)
             .heightIn(min = 64.dp)
             .padding(start = Espacos.s, end = Espacos.l, top = Espacos.m, bottom = Espacos.m)
             .semantics(mergeDescendants = true) {},
@@ -277,7 +263,7 @@ private fun LinhaDaAula(
                 text = hora(bloco.inicio),
                 style = MaterialTheme.typography.labelLarge,
                 fontWeight = FontWeight.Bold,
-                color = (if (emAndamento) cores.primary else cores.onSurface).copy(alpha = apagado),
+                color = cores.onSurface.copy(alpha = apagado),
             )
             Text(
                 text = hora(bloco.fim),
